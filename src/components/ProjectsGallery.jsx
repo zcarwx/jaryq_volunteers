@@ -1,0 +1,127 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { HeartHandshake, Users, Music, Trophy, Sparkles } from 'lucide-react';
+import { PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
+import { SectionHeader } from './SectionHeader';
+
+const CATEGORY_ICONS = {
+  social: HeartHandshake,
+  meetings: Users,
+  culture: Music,
+  sport: Trophy,
+};
+
+function ProjectCard({ project, lang }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showImage = Boolean(project.image) && !imgFailed;
+  const FallbackIcon = CATEGORY_ICONS[project.category] || Sparkles;
+
+  return (
+    <motion.div
+      layout
+      initial={{ opacity: 0, scale: 0.94 }}
+      animate={{ opacity: 1, scale: 1 }}
+      exit={{ opacity: 0, scale: 0.94 }}
+      transition={{ duration: 0.28 }}
+      className="ice-card rounded-3xl overflow-hidden group flex flex-col"
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-sky-50">
+        {showImage ? (
+          <img
+            src={project.image}
+            alt={project.title[lang]}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div
+            className={`w-full h-full bg-gradient-to-br ${project.gradient} flex flex-col items-center justify-center p-6 text-center relative`}
+          >
+            <div className="absolute inset-0 bg-grid-pattern opacity-40" />
+            <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/90 border border-sky-200 flex items-center justify-center text-sky-600 mb-2 shadow-md shadow-sky-500/10">
+              <FallbackIcon className="w-7 h-7" />
+            </div>
+            <span className="relative z-10 text-xs font-bold uppercase tracking-widest text-sky-700">
+              ZHARYQ
+            </span>
+          </div>
+        )}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent opacity-60 pointer-events-none" />
+
+        <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 backdrop-blur-md border border-sky-200 text-sky-700 shadow-sm">
+          {project.categoryLabel[lang]}
+        </span>
+      </div>
+
+      <div className="p-5 flex-1 flex items-center justify-between gap-2 bg-white">
+        <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-sky-600 transition-colors">
+          {project.title[lang]}
+        </h3>
+        <span className="w-2 h-2 rounded-full bg-sky-300 group-hover:bg-sky-500 group-hover:shadow-[0_0_10px_rgba(14,165,233,0.7)] transition-all shrink-0" />
+      </div>
+    </motion.div>
+  );
+}
+
+export function ProjectsGallery({ lang }) {
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const filteredProjects =
+    activeCategory === 'all'
+      ? PROJECTS_DATA.items
+      : PROJECTS_DATA.items.filter((item) => item.category === activeCategory);
+
+  return (
+    <section id="projects" className="relative py-20 sm:py-28 bg-white scroll-mt-20">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SectionHeader
+          eyebrow={PROJECTS_DATA.eyebrow[lang]}
+          title={PROJECTS_DATA.title[lang]}
+          subtitle={PROJECTS_DATA.subtitle[lang]}
+        />
+
+        {/* Filter Tabs */}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10 sm:mb-12">
+          {PROJECT_CATEGORIES.map((cat) => {
+            const isActive = activeCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setActiveCategory(cat.id)}
+                className={`relative px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  isActive
+                    ? 'text-white'
+                    : 'text-sky-700 hover:bg-sky-100 bg-sky-50 border border-sky-100'
+                }`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="projectFilterPill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg shadow-sky-500/25"
+                  />
+                )}
+                <span className="relative z-10">{cat.label[lang]}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Projects Grid */}
+        <motion.div
+          layout
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProjects.map((project) => (
+              <ProjectCard key={project.id} project={project} lang={lang} />
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </div>
+    </section>
+  );
+}

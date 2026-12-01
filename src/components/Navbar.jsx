@@ -1,0 +1,174 @@
+import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Menu, X, ArrowUpRight, Sun } from 'lucide-react';
+import { BRAND, NAV_LINKS } from '../data/siteData';
+
+export function Navbar({ lang, setLang, onOpenModal }) {
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const handleNavClick = (id) => {
+    setMobileOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <header
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-sky-100 ${
+        scrolled ? 'shadow-sm shadow-sky-900/5' : ''
+      }`}
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="h-18 flex items-center justify-between gap-4">
+          {/* Left: Minimalist Monogram Logo */}
+          <a
+            href="#hero"
+            onClick={(e) => {
+              e.preventDefault();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-3 group shrink-0"
+          >
+            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-cyan-400 p-[1.5px] shadow-md shadow-sky-500/20 group-hover:shadow-lg group-hover:shadow-sky-500/35 transition-shadow">
+              <div className="w-full h-full rounded-[10.5px] bg-white flex items-center justify-center relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-tr from-sky-50 to-blue-50/50" />
+                <span className="font-display font-extrabold text-lg text-gradient-sky relative z-10">
+                  {BRAND.monogram}
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col leading-none">
+              <span className="font-display font-extrabold text-base tracking-wider text-slate-900">
+                {BRAND.name}
+              </span>
+              <span className="text-[10px] font-semibold tracking-[0.2em] text-sky-600 uppercase mt-0.5 flex items-center gap-1">
+                <Sun className="w-2.5 h-2.5 text-sky-500" />
+                {BRAND.kzName}
+              </span>
+            </div>
+          </a>
+
+          {/* Center: Desktop Navigation */}
+          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.id}
+                href={`#${link.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(link.id);
+                }}
+                className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-sky-600 rounded-lg hover:bg-sky-50 transition-colors whitespace-nowrap"
+              >
+                {link.label[lang]}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right: Language Switcher + CTA + Mobile Burger */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <div
+              className="flex items-center p-0.5 rounded-xl bg-sky-50 border border-sky-200"
+              role="group"
+              aria-label="Language switcher"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('ru')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  lang === 'ru'
+                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm'
+                    : 'text-sky-700 hover:text-sky-900'
+                }`}
+              >
+                RU
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('kz')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  lang === 'kz'
+                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm'
+                    : 'text-sky-700 hover:text-sky-900'
+                }`}
+              >
+                ҚАЗ
+              </button>
+            </div>
+
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.97 }}
+              onClick={() => onOpenModal()}
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-bold shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-shadow cursor-pointer"
+            >
+              <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </motion.button>
+
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              className="lg:hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-700 hover:text-sky-600 transition-colors cursor-pointer"
+              aria-label="Toggle menu"
+            >
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25 }}
+            className="lg:hidden overflow-hidden bg-white/95 backdrop-blur-xl border-b border-sky-100"
+          >
+            <div className="px-4 py-4 space-y-1">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link.id);
+                  }}
+                  className="block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+                >
+                  {link.label[lang]}
+                </a>
+              ))}
+              <div className="pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    onOpenModal();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-base shadow-lg shadow-sky-500/25 cursor-pointer"
+                >
+                  <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
