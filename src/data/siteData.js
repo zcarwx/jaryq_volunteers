@@ -281,7 +281,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Дома престарелых', kz: 'Қарттар үйіне қамқорлық' },
       category: 'social',
       categoryLabel: { ru: 'Социальные', kz: 'Әлеуметтік' },
-      image: '/images/project-4.jpg',
+      image: '../images/project-4.jpg',
       gradient: 'from-sky-100 via-blue-50 to-cyan-100',
     },
     {
@@ -289,7 +289,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Социальные работы', kz: 'Әлеуметтік жұмыстар' },
       category: 'social',
       categoryLabel: { ru: 'Социальные', kz: 'Әлеуметтік' },
-      image: '/images/project-7.png',
+      image: '../images/project-7.png',
       gradient: 'from-cyan-100 via-sky-50 to-blue-100',
     },
     {
@@ -298,7 +298,7 @@ export const PROJECTS_DATA = {
       category: 'social',
       categoryLabel: { ru: 'Социальные', kz: 'Әлеуметтік' },
       // Загрузите public/images/project-12.jpg и пропишите '/images/project-12.jpg'
-      image: '',
+      image: '../images/project-12.jpg',
       gradient: 'from-sky-100 via-cyan-50 to-blue-100',
     },
     {
@@ -306,7 +306,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Форумы', kz: 'Жастар форумдары' },
       category: 'meetings',
       categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
-      image: '/images/project-10.jpg',
+      image: '../images/project-10.jpg',
       gradient: 'from-blue-100 via-sky-50 to-indigo-100',
     },
     {
@@ -314,7 +314,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Вебинары', kz: 'Вебинарлар' },
       category: 'meetings',
       categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
-      image: '/images/project-6.jpg',
+      image: '../images/project-6.jpg',
       gradient: 'from-indigo-100 via-sky-50 to-cyan-100',
     },
     {
@@ -322,7 +322,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Праздники', kz: 'Мерекелік кештер' },
       category: 'meetings',
       categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
-      image: '/images/project-9.jpg',
+      image: '../images/project-9.jpg',
       gradient: 'from-sky-100 via-indigo-50 to-blue-100',
     },
     {
@@ -330,7 +330,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Оркестры', kz: 'Оркестр кештері' },
       category: 'culture',
       categoryLabel: { ru: 'Культура', kz: 'Мәдениет' },
-      image: '/images/project-2.jpg',
+      image: '../images/project-2.jpg',
       gradient: 'from-blue-100 via-sky-50 to-cyan-100',
     },
     {
@@ -338,7 +338,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Фестивали', kz: 'Қалалық фестивальдер' },
       category: 'culture',
       categoryLabel: { ru: 'Культура', kz: 'Мәдениет' },
-      image: '/images/project-3.png',
+      image: '../images/project-3.png',
       gradient: 'from-cyan-100 via-blue-50 to-sky-100',
     },
     {
@@ -346,7 +346,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Концерты', kz: 'Ірі концерттер' },
       category: 'culture',
       categoryLabel: { ru: 'Культура', kz: 'Мәдениет' },
-      image: '/images/project-11.png',
+      image: '../images/project-11.png',
       gradient: 'from-sky-100 via-blue-100 to-indigo-100',
     },
     {
@@ -354,7 +354,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Просмотр матчей', kz: 'Матчтарды тамашалау' },
       category: 'sport',
       categoryLabel: { ru: 'Спорт', kz: 'Спорт' },
-      image: '/images/project-8.jpg',
+      image: '../images/project-8.jpg',
       gradient: 'from-sky-100 via-cyan-50 to-blue-100',
     },
     {
@@ -362,7 +362,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Спорт-фестивали', kz: 'Спорт-фестивальдер' },
       category: 'sport',
       categoryLabel: { ru: 'Спорт', kz: 'Спорт' },
-      image: '/images/project-5.jpg',
+      image: '../images/project-5.jpg',
       gradient: 'from-blue-100 via-sky-50 to-cyan-100',
     },
     {
@@ -370,7 +370,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Спортивные матчи', kz: 'Спорттық матчтар' },
       category: 'sport',
       categoryLabel: { ru: 'Спорт', kz: 'Спорт' },
-      image: '/images/project-1.png',
+      image: '../images/project-1.png',
       gradient: 'from-cyan-100 via-sky-50 to-blue-100',
     },
   ],
@@ -397,7 +397,7 @@ export const BRANCHES_DATA = {
         { ru: 'Фестивали и стадионы', kz: 'Фестивальдер мен стадиондар' },
       ],
       buttonLabel: { ru: 'Открыть Instagram Алматы', kz: 'Алматы Instagram парақшасы' },
-      url: 'https://www.instagram.com/zharyq.almaty/',
+      url: 'https://www.instagram.com/zharyq_volunteers/',
       accent: 'amber',
     },
     {
@@ -413,7 +413,7 @@ export const BRANCHES_DATA = {
         { ru: 'Форумы и республиканские ивенты', kz: 'Форумдар мен республикалық шаралар' },
       ],
       buttonLabel: { ru: 'Страница филиала в Астане', kz: 'Астана филиалының парақшасы' },
-      url: 'https://www.instagram.com/zharyq.astana/',
+      url: 'https://www.instagram.com/zharyq_volunteers/',
       accent: 'yellow',
     },
   ],
@@ -436,7 +436,7 @@ export const VOLUNTEERS_DATA = {
         ru: 'Более 40 смен на городских ивентах и неизменная поддержка новичков на площадке.',
         kz: 'Қалалық іс-шараларда 40-тан астам ауысым және жаңа еріктілерге тұрақты қолдау.',
       },
-      image: '/images/volunteer-1.jpg',
+      image: '../images/volunteer-1.jpg',
     },
     {
       id: 2,
@@ -446,7 +446,7 @@ export const VOLUNTEERS_DATA = {
         ru: 'Координация спортивных турниров и чёткая логистика в самые пиковые часы.',
         kz: 'Спорттық турнирлерді үйлестіру және ең қарбалас сәттердегі нақты логистика.',
       },
-      image: '/images/volunteer-2.jpg',
+      image: '../images/volunteer-2.jpg',
     },
     {
       id: 3,
@@ -456,7 +456,7 @@ export const VOLUNTEERS_DATA = {
         ru: '325 волонтёрских часов, лидерство на крупнейших концертах и искренний драйв.',
         kz: '325 еріктілік сағат, ірі концерттердегі көшбасшылық және шынайы жігер.',
       },
-      image: '/images/volunteer-3.jpg',
+      image: '../images/volunteer-3.jpg',
     },
     {
       id: 4,
@@ -466,7 +466,7 @@ export const VOLUNTEERS_DATA = {
         ru: 'Незаменимый тимлид спортивных и культурных площадок с безупречной дисциплиной.',
         kz: 'Спорт және мәдениет алаңдарының сенімді тимлиді, мінсіз тәртіп үлгісі.',
       },
-      image: '/images/volunteer-4.jpg',
+      image: '../images/volunteer-4.jpg',
     },
     {
       id: 5,
@@ -477,7 +477,7 @@ export const VOLUNTEERS_DATA = {
         kz: 'Қысқы қайырымдылық акцияларын ұйымдастыру және әлеуметтік жобаларға қосқан үлес.',
       },
       // При наличии volunteer-5.jpg можно заменить путь ниже
-      image: '/images/244A7GW2RZrRAl7xZBJ9Xjv3Gk.jpg',
+      image: '../images/244A7GW2RZrRAl7xZBJ9Xjv3Gk.jpg',
     },
   ],
 };
@@ -496,7 +496,7 @@ export const DEPARTMENTS_DATA = {
       id: 'partnership',
       directionValue: 'Отдел партнёрства',
       icon: 'Handshake',
-      image: '/images/coorp-dep.png',
+      image: '../images/coorp-dep.png',
       title: { ru: 'Отдел партнёрства', kz: 'Серіктестік бөлімі' },
       shortDesc: {
         ru: 'Поиск спонсоров, деловые переговоры и коллаборации с крупными брендами.',
@@ -554,7 +554,7 @@ export const DEPARTMENTS_DATA = {
       id: 'smm',
       directionValue: 'SMM и Медиа-отдел',
       icon: 'Clapperboard',
-      image: '/images/smm-dep.png',
+      image: '../images/smm-dep.png',
       title: { ru: 'SMM и Медиа-отдел', kz: 'SMM және Медиа бөлімі' },
       shortDesc: {
         ru: 'Контент-стратегия, фото- и видеосъёмки, монтаж Reels и ведение соцсетей.',
@@ -604,7 +604,7 @@ export const SOCIALS_DATA = {
       },
       posts: '148',
       followers: '6.4K',
-      url: 'https://www.instagram.com/zharyq.almaty/',
+      url: 'https://www.instagram.com/zharyq_volunteers/',
       badgeColor: 'from-sky-400 via-blue-500 to-cyan-400',
     },
     {
@@ -618,7 +618,7 @@ export const SOCIALS_DATA = {
       },
       posts: '92',
       followers: '3.8K',
-      url: 'https://www.instagram.com/zharyq.astana/',
+      url: 'https://www.instagram.com/zharyq_volunteers/',
       badgeColor: 'from-sky-500 to-blue-600',
     },
   ],
