@@ -7,6 +7,7 @@ import { DirectionsAndBenefits } from './components/DirectionsAndBenefits';
 import { ProjectsGallery } from './components/ProjectsGallery';
 import { BranchesAndTeam } from './components/BranchesAndTeam';
 import { DepartmentsAndSocials } from './components/DepartmentsAndSocials';
+import { FaqSection } from './components/FaqSection';
 import { CtaAndContacts } from './components/CtaAndContacts';
 import { ApplicationModal, DepartmentModal } from './components/Modals';
 
@@ -40,6 +41,7 @@ export default function App() {
             lang={lang}
             onSelectDepartment={setSelectedDepartment}
           />
+          <FaqSection lang={lang} />
           <CtaAndContacts lang={lang} onOpenModal={handleOpenModal} />
         </main>
 
