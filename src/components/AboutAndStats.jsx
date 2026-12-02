@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { ABOUT_DATA } from '../data/siteData';
-import { SectionHeader } from './SectionHeader';
+import { SectionHeader, SkyBackdrop, SECTION_BG, BRAND_CARD } from './SectionHeader';
 
 function formatNumber(num) {
   return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
@@ -43,10 +43,12 @@ export function AboutAndStats({ lang }) {
   return (
     <section
       id="about"
-      className="relative py-20 sm:py-28 bg-sky-50/70 border-y border-sky-100 scroll-mt-20"
+      className={`relative py-20 sm:py-28 scroll-mt-20 ${SECTION_BG.sky}`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <SkyBackdrop />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
+          tone="sky"
           eyebrow={ABOUT_DATA.eyebrow[lang]}
           title={ABOUT_DATA.title[lang]}
           subtitle={ABOUT_DATA.manifesto[lang]}
@@ -60,13 +62,14 @@ export function AboutAndStats({ lang }) {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.45, delay: idx * 0.06 }}
-              className="ice-card rounded-2xl sm:rounded-3xl p-6 sm:p-8 relative overflow-hidden group"
+              className={`${BRAND_CARD} p-6 sm:p-8 relative overflow-hidden group`}
             >
-              <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-sky-400/15 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight bg-gradient-to-r from-sky-500 to-blue-600 bg-clip-text text-transparent">
+              <span className="absolute left-0 top-0 h-1 w-16 rounded-br-full bg-brand-sand" />
+              <div className="absolute -right-8 -top-8 w-28 h-28 rounded-full bg-brand-sand/30 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="font-display text-3xl sm:text-5xl font-extrabold tracking-tight text-brand-azure">
                 <CountUpNumber target={stat.value} suffix={stat.suffix} />
               </div>
-              <p className="mt-2.5 text-sm sm:text-base font-medium text-slate-600 leading-snug">
+              <p className="mt-2.5 text-sm sm:text-base font-semibold text-slate-700 leading-snug">
                 {stat.label[lang]}
               </p>
             </motion.div>

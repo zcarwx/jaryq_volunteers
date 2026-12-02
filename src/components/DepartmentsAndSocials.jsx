@@ -11,7 +11,16 @@ import {
   Sun,
 } from 'lucide-react';
 import { DEPARTMENTS_DATA, SOCIALS_DATA } from '../data/siteData';
-import { SectionHeader } from './SectionHeader';
+import {
+  SectionHeader,
+  SkyBackdrop,
+  SECTION_BG,
+  BRAND_CARD,
+  BADGE_SAND,
+  BADGE_AZURE,
+  BTN_PRIMARY,
+  BTN_SECONDARY,
+} from './SectionHeader';
 
 const DEPT_ICONS = {
   Handshake,
@@ -26,7 +35,7 @@ function DepartmentVisual({ dept }) {
 
   if (showImage) {
     return (
-      <div className="relative h-52 sm:h-56 overflow-hidden bg-sky-50">
+      <div className="relative h-52 sm:h-56 overflow-hidden bg-[#F4F9FD]">
         <img
           src={dept.image}
           alt={dept.title.ru}
@@ -40,16 +49,16 @@ function DepartmentVisual({ dept }) {
   }
 
   return (
-    <div className="relative h-52 sm:h-56 overflow-hidden bg-gradient-to-br from-sky-100 via-blue-50 to-white flex flex-col items-center justify-center p-6">
+    <div className="relative h-52 sm:h-56 overflow-hidden bg-gradient-to-br from-[#6BAEE0]/30 via-[#F4F9FD] to-white flex flex-col items-center justify-center p-6">
       <div className="absolute inset-0 bg-grid-pattern opacity-45" />
       <div className="relative z-10 flex items-end gap-2.5 mb-3">
-        <span className="w-3.5 h-8 rounded-t-md bg-sky-200 border border-sky-300" />
-        <span className="w-3.5 h-14 rounded-t-md bg-sky-400 border border-sky-500" />
-        <span className="w-3.5 h-20 rounded-t-md bg-gradient-to-t from-blue-600 to-sky-400 shadow-lg shadow-sky-500/30" />
-        <span className="w-3.5 h-11 rounded-t-md bg-sky-300 border border-sky-400" />
+        <span className="w-3.5 h-8 rounded-t-md bg-brand-sand border border-brand-sand" />
+        <span className="w-3.5 h-14 rounded-t-md bg-[#6BAEE0] border border-[#6BAEE0]" />
+        <span className="w-3.5 h-20 rounded-t-md bg-gradient-to-t from-brand-ink to-brand-azure shadow-lg shadow-brand-ink/25" />
+        <span className="w-3.5 h-11 rounded-t-md bg-brand-azure/60 border border-brand-azure/60" />
       </div>
-      <div className="relative z-10 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/90 border border-sky-200 text-sky-700 text-xs font-bold tracking-widest uppercase shadow-sm">
-        <Icon className="w-3.5 h-3.5 text-sky-500" />
+      <div className={`${BADGE_SAND} relative z-10 px-3 py-1 text-xs tracking-widest uppercase shadow-sm`}>
+        <Icon className="w-3.5 h-3.5 text-brand-azure" />
         <span>ZHARYQ ANALYTICS</span>
       </div>
       <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
@@ -63,10 +72,12 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
       {/* 9. Отделы организации — Soft Sky section */}
       <section
         id="departments"
-        className="relative py-20 sm:py-28 bg-sky-50/70 border-y border-sky-100 scroll-mt-20"
+        className={`relative py-20 sm:py-28 scroll-mt-20 ${SECTION_BG.sky}`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <SkyBackdrop />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
+            tone="sky"
             eyebrow={DEPARTMENTS_DATA.eyebrow[lang]}
             title={DEPARTMENTS_DATA.title[lang]}
             subtitle={DEPARTMENTS_DATA.subtitle[lang]}
@@ -82,17 +93,17 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.08 }}
-                  className="ice-card rounded-3xl overflow-hidden flex flex-col group"
+                  className={`${BRAND_CARD} overflow-hidden flex flex-col group`}
                 >
                   <DepartmentVisual dept={dept} />
 
                   <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between bg-white">
                     <div>
-                      <div className="inline-flex items-center gap-2 text-sky-600 text-xs font-bold uppercase tracking-wider mb-3">
-                        <Icon className="w-4 h-4" />
+                      <div className={`${BADGE_AZURE} px-3 py-1 text-[11px] uppercase tracking-wider mb-3`}>
+                        <Icon className="w-3.5 h-3.5" />
                         <span>{lang === 'ru' ? 'Профильный отдел' : 'Арнайы бөлім'}</span>
                       </div>
-                      <h3 className="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-2.5">
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-brand-ink mb-2.5">
                         {dept.title[lang]}
                       </h3>
                       <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
@@ -103,7 +114,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                     <button
                       type="button"
                       onClick={() => onSelectDepartment(dept)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-sky-50 hover:bg-gradient-to-r hover:from-sky-500 hover:to-blue-600 text-sky-700 hover:text-white border border-sky-200 hover:border-transparent font-bold text-sm transition-all cursor-pointer"
+                      className={`${BTN_SECONDARY} w-full px-5 py-3 text-sm hover:!bg-brand-azure hover:!text-white hover:border-transparent`}
                     >
                       <span>{DEPARTMENTS_DATA.moreButton[lang]}</span>
                       <ArrowRight className="w-4 h-4" />
@@ -117,7 +128,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
       </section>
 
       {/* 10. Наши соцсети — White section */}
-      <section className="relative py-20 sm:py-28 bg-white">
+      <section className={`relative py-20 sm:py-28 ${SECTION_BG.air}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
             eyebrow={SOCIALS_DATA.eyebrow[lang]}
@@ -133,47 +144,47 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.45, delay: idx * 0.1 }}
-                className="ice-card rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6"
+                className={`${BRAND_CARD} p-6 sm:p-8 flex flex-col justify-between gap-6`}
               >
                 {/* Instagram Widget Header */}
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div
-                      className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${profile.badgeColor} shrink-0 shadow-md shadow-sky-500/20`}
+                      className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${profile.badgeColor} shrink-0 shadow-md shadow-brand-ink/15`}
                     >
                       <div className="w-full h-full rounded-full bg-white flex items-center justify-center">
-                        <Sun className="w-7 h-7 text-sky-500" />
+                        <Sun className="w-7 h-7 text-brand-azure" />
                       </div>
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="font-display text-lg font-extrabold text-slate-900">
+                        <span className="font-display text-lg font-extrabold text-brand-ink">
                           {profile.handle}
                         </span>
-                        <BadgeCheck className="w-4 h-4 text-sky-500 shrink-0" />
+                        <BadgeCheck className="w-4 h-4 text-brand-azure shrink-0" />
                       </div>
                       <p className="text-sm font-medium text-slate-600">{profile.name}</p>
-                      <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 border border-sky-200 text-sky-700">
+                      <span className={`${BADGE_SAND} mt-1 px-2.5 py-0.5 text-[11px]`}>
                         {profile.city[lang]}
                       </span>
                     </div>
                   </div>
-                  <Instagram className="w-5 h-5 text-slate-400 shrink-0" />
+                  <Instagram className="w-5 h-5 text-slate-500 shrink-0" />
                 </div>
 
                 {/* Counters */}
-                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-sky-50/70 border border-sky-100">
+                <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#F4F9FD] border border-brand-azure/15">
                   <div className="text-center">
-                    <div className="font-display text-xl font-extrabold text-slate-900 tabular-nums">
+                    <div className="font-display text-xl font-extrabold text-brand-ink tabular-nums">
                       {profile.posts}
                     </div>
-                    <div className="text-xs text-slate-500">{SOCIALS_DATA.postsLabel[lang]}</div>
+                    <div className="text-xs text-slate-600">{SOCIALS_DATA.postsLabel[lang]}</div>
                   </div>
-                  <div className="text-center border-l border-sky-200">
-                    <div className="font-display text-xl font-extrabold text-sky-600 tabular-nums">
+                  <div className="text-center border-l border-brand-azure/20">
+                    <div className="font-display text-xl font-extrabold text-brand-azure tabular-nums">
                       {profile.followers}
                     </div>
-                    <div className="text-xs text-slate-500">{SOCIALS_DATA.followersLabel[lang]}</div>
+                    <div className="text-xs text-slate-600">{SOCIALS_DATA.followersLabel[lang]}</div>
                   </div>
                 </div>
 
@@ -183,7 +194,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                   href={profile.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-shadow"
+                  className={`${BTN_PRIMARY} w-full px-5 py-3.5 text-sm`}
                 >
                   <Instagram className="w-4 h-4" />
                   <span>{SOCIALS_DATA.subscribeText[lang]}</span>

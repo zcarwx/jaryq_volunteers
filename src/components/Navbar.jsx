@@ -23,8 +23,10 @@ export function Navbar({ lang, setLang, onOpenModal }) {
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-white/80 backdrop-blur-md border-b border-sky-100 ${
-        scrolled ? 'shadow-sm shadow-sky-900/5' : ''
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 backdrop-blur-xl border-b border-white/20 ${
+        scrolled
+          ? 'bg-brand-azure/80 shadow-lg shadow-brand-ink/15'
+          : 'bg-gradient-to-r from-brand-azure/45 to-brand-sky/35'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -38,20 +40,20 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             }}
             className="flex items-center gap-3 group shrink-0"
           >
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-sky-400 via-blue-500 to-cyan-400 p-[1.5px] shadow-md shadow-sky-500/20 group-hover:shadow-lg group-hover:shadow-sky-500/35 transition-shadow">
+            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-brand-sand to-brand-gold p-[1.5px] shadow-md shadow-brand-ink/20 group-hover:shadow-lg group-hover:shadow-brand-gold/40 transition-shadow">
               <div className="w-full h-full rounded-[10.5px] bg-white flex items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-sky-50 to-blue-50/50" />
+                <div className="absolute inset-0 bg-gradient-to-tr from-brand-cloud to-white" />
                 <span className="font-display font-extrabold text-lg text-gradient-sky relative z-10">
                   {BRAND.monogram}
                 </span>
               </div>
             </div>
             <div className="flex flex-col leading-none">
-              <span className="font-display font-extrabold text-base tracking-wider text-slate-900">
+              <span className="font-display font-black uppercase text-base tracking-wider text-white">
                 {BRAND.name}
               </span>
-              <span className="text-[10px] font-semibold tracking-[0.2em] text-sky-600 uppercase mt-0.5 flex items-center gap-1">
-                <Sun className="w-2.5 h-2.5 text-sky-500" />
+              <span className="text-[10px] font-semibold tracking-[0.2em] text-brand-sand uppercase mt-0.5 flex items-center gap-1">
+                <Sun className="w-2.5 h-2.5 text-brand-gold" />
                 {BRAND.kzName}
               </span>
             </div>
@@ -67,7 +69,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                   e.preventDefault();
                   handleNavClick(link.id);
                 }}
-                className="px-3 py-2 text-sm font-medium text-slate-600 hover:text-sky-600 rounded-lg hover:bg-sky-50 transition-colors whitespace-nowrap"
+                className="px-3 py-2 text-sm font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap"
               >
                 {link.label[lang]}
               </a>
@@ -77,7 +79,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
           {/* Right: Language Switcher + CTA + Mobile Burger */}
           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             <div
-              className="flex items-center p-0.5 rounded-xl bg-sky-50 border border-sky-200"
+              className="flex items-center p-0.5 rounded-xl bg-white/10 border border-white/25"
               role="group"
               aria-label="Language switcher"
             >
@@ -86,8 +88,8 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                 onClick={() => setLang('ru')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   lang === 'ru'
-                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm'
-                    : 'text-sky-700 hover:text-sky-900'
+                    ? 'bg-brand-gold text-brand-ink shadow-sm'
+                    : 'text-white/80 hover:text-white'
                 }`}
               >
                 RU
@@ -97,8 +99,8 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                 onClick={() => setLang('kz')}
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   lang === 'kz'
-                    ? 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm'
-                    : 'text-sky-700 hover:text-sky-900'
+                    ? 'bg-brand-gold text-brand-ink shadow-sm'
+                    : 'text-white/80 hover:text-white'
                 }`}
               >
                 ҚАЗ
@@ -110,7 +112,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               onClick={() => onOpenModal()}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white text-sm font-bold shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 transition-shadow cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-sand to-brand-gold text-brand-ink text-sm font-bold shadow-lg shadow-brand-ink/20 hover:shadow-brand-gold/40 transition-shadow cursor-pointer"
             >
               <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
               <ArrowUpRight className="w-4 h-4" />
@@ -119,7 +121,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-slate-700 hover:text-sky-600 transition-colors cursor-pointer"
+              className="lg:hidden p-2.5 rounded-xl bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors cursor-pointer"
               aria-label="Toggle menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -136,7 +138,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden overflow-hidden bg-white/95 backdrop-blur-xl border-b border-sky-100"
+            className="lg:hidden overflow-hidden bg-brand-azure/90 backdrop-blur-xl border-b border-white/15"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map((link) => (
@@ -147,7 +149,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                     e.preventDefault();
                     handleNavClick(link.id);
                   }}
-                  className="block px-4 py-3 rounded-xl text-base font-medium text-slate-700 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+                  className="block px-4 py-3 rounded-xl text-base font-medium text-white/90 hover:text-white hover:bg-white/10 transition-colors"
                 >
                   {link.label[lang]}
                 </a>
@@ -159,7 +161,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                     setMobileOpen(false);
                     onOpenModal();
                   }}
-                  className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-base shadow-lg shadow-sky-500/25 cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-brand-sand to-brand-gold text-brand-ink font-bold text-base shadow-lg shadow-brand-ink/20 cursor-pointer"
                 >
                   <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
                   <ArrowUpRight className="w-4 h-4" />

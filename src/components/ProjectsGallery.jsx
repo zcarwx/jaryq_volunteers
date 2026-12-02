@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HeartHandshake, Users, Music, Trophy, Sparkles } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
-import { SectionHeader } from './SectionHeader';
+import { SectionHeader, SECTION_BG, BRAND_CARD, BADGE_SAND } from './SectionHeader';
 
 const CATEGORY_ICONS = {
   social: HeartHandshake,
@@ -23,9 +23,9 @@ function ProjectCard({ project, lang }) {
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.94 }}
       transition={{ duration: 0.28 }}
-      className="ice-card rounded-3xl overflow-hidden group flex flex-col"
+      className={`${BRAND_CARD} overflow-hidden group flex flex-col`}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-sky-50">
+      <div className="relative aspect-[4/3] overflow-hidden bg-[#F4F9FD]">
         {showImage ? (
           <img
             src={project.image}
@@ -39,27 +39,27 @@ function ProjectCard({ project, lang }) {
             className={`w-full h-full bg-gradient-to-br ${project.gradient} flex flex-col items-center justify-center p-6 text-center relative`}
           >
             <div className="absolute inset-0 bg-grid-pattern opacity-40" />
-            <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/90 border border-sky-200 flex items-center justify-center text-sky-600 mb-2 shadow-md shadow-sky-500/10">
+            <div className="relative z-10 w-14 h-14 rounded-2xl bg-white/90 border border-brand-azure/20 flex items-center justify-center text-brand-azure mb-2 shadow-md shadow-brand-ink/10">
               <FallbackIcon className="w-7 h-7" />
             </div>
-            <span className="relative z-10 text-xs font-bold uppercase tracking-widest text-sky-700">
+            <span className="relative z-10 text-xs font-bold uppercase tracking-widest text-brand-ink">
               ZHARYQ
             </span>
           </div>
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent opacity-60 pointer-events-none" />
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-ink/35 via-transparent to-transparent opacity-60 pointer-events-none" />
 
-        <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full text-xs font-bold bg-white/90 backdrop-blur-md border border-sky-200 text-sky-700 shadow-sm">
+        <span className={`${BADGE_SAND} absolute top-3.5 left-3.5 px-3 py-1 text-xs shadow-sm`}>
           {project.categoryLabel[lang]}
         </span>
       </div>
 
       <div className="p-5 flex-1 flex items-center justify-between gap-2 bg-white">
-        <h3 className="font-display text-lg font-bold text-slate-900 group-hover:text-sky-600 transition-colors">
+        <h3 className="font-display text-lg font-bold text-brand-ink group-hover:text-brand-azure transition-colors">
           {project.title[lang]}
         </h3>
-        <span className="w-2 h-2 rounded-full bg-sky-300 group-hover:bg-sky-500 group-hover:shadow-[0_0_10px_rgba(14,165,233,0.7)] transition-all shrink-0" />
+        <span className="w-2 h-2 rounded-full bg-brand-sand group-hover:bg-brand-azure group-hover:shadow-[0_0_10px_rgba(30,96,145,0.5)] transition-all shrink-0" />
       </div>
     </motion.div>
   );
@@ -74,7 +74,7 @@ export function ProjectsGallery({ lang }) {
       : PROJECTS_DATA.items.filter((item) => item.category === activeCategory);
 
   return (
-    <section id="projects" className="relative py-20 sm:py-28 bg-white scroll-mt-20">
+    <section id="projects" className={`relative py-20 sm:py-28 scroll-mt-20 ${SECTION_BG.air}`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow={PROJECTS_DATA.eyebrow[lang]}
@@ -94,14 +94,14 @@ export function ProjectsGallery({ lang }) {
                 className={`relative px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                   isActive
                     ? 'text-white'
-                    : 'text-sky-700 hover:bg-sky-100 bg-sky-50 border border-sky-100'
+                    : 'text-brand-azure hover:text-brand-ink hover:bg-brand-sand/40 bg-white border border-brand-azure/20'
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="projectFilterPill"
                     transition={{ type: 'spring', stiffness: 380, damping: 30 }}
-                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 shadow-lg shadow-sky-500/25"
+                    className="absolute inset-0 rounded-xl bg-brand-azure shadow-lg shadow-brand-ink/20"
                   />
                 )}
                 <span className="relative z-10">{cat.label[lang]}</span>
