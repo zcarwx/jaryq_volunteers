@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Building2, Landmark, Sparkles, ArrowRight, ChevronDown, Sun } from 'lucide-react';
+import { Building2, Sparkles, ArrowRight, ChevronDown, Sun } from 'lucide-react';
 import { HERO_DATA } from '../data/siteData';
 import { BrandOrnaments } from './BrandOrnaments';
 
@@ -36,17 +36,12 @@ export function Hero({ lang, onOpenModal }) {
         >
           <span className="inline-flex items-center gap-1.5">
             <Building2 className="w-3.5 h-3.5 text-brand-sand" />
-            <span>{HERO_DATA.badges[0].text[lang]}</span>
-          </span>
-          <span className="text-white/50">·</span>
-          <span className="inline-flex items-center gap-1.5">
-            <Landmark className="w-3.5 h-3.5 text-brand-sand" />
-            <span>{HERO_DATA.badges[1].text[lang]}</span>
+            <span>{HERO_DATA.badges[0]?.text?.[lang] ?? ''}</span>
           </span>
           <span className="text-white/50">·</span>
           <span className="inline-flex items-center gap-1.5 font-semibold">
             <Sparkles className="w-3.5 h-3.5 text-brand-gold" />
-            <span>{HERO_DATA.badges[2].text[lang]}</span>
+            <span>{HERO_DATA.badges[1]?.text?.[lang] ?? ''}</span>
           </span>
         </motion.div>
 
