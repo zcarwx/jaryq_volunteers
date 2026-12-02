@@ -136,7 +136,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
             subtitle={SOCIALS_DATA.subtitle[lang]}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+          <div className="grid grid-cols-1 gap-6 sm:gap-8 max-w-2xl mx-auto">
             {SOCIALS_DATA.profiles.map((profile, idx) => (
               <motion.div
                 key={profile.id}

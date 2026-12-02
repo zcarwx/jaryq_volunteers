@@ -114,32 +114,18 @@ export const SOCIALS_DATA = {
   followersLabel: { ru: 'подписчиков', kz: 'жазылушы' },
   profiles: [
     {
-      id: 'almaty-ig',
-      city: { ru: 'Алматы', kz: 'Алматы' },
-      handle: '@zharyq.almaty',
-      name: 'ZHARYQ | Волонтеры Алматы',
+      id: 'zharyq-ig',
+      city: { ru: 'Весь Казахстан', kz: 'Бүкіл Қазақстан' },
+      handle: '@zharyq_volunteers',
+      name: 'Zharyq Volunteers — официальный аккаунт',
       bio: {
-        ru: 'Главный штаб · 1 400+ волонтёров · Концерты, спорт и городские фестивали 15+',
-        kz: 'Бас штаб · 1 400+ ерікті · Концерттер, спорт және қалалық фестивальдер 15+',
+        ru: 'Единый Instagram по всему Казахстану — @zharyq_volunteers · Все города, анонсы, наборы и бэкстейджи 15+',
+        kz: 'Бүкіл Қазақстан бойынша бірыңғай Instagram — @zharyq_volunteers · Барлық қалалар, анонстар, іріктеулер 15+',
       },
       posts: '148',
       followers: '6.4K',
       url: 'https://www.instagram.com/zharyq_volunteers/',
       badgeColor: 'from-sky-400 via-blue-500 to-cyan-400',
-    },
-    {
-      id: 'astana-ig',
-      city: { ru: 'Астана', kz: 'Астана' },
-      handle: '@zharyq.astana',
-      name: 'ZHARYQ | Волонтеры Астана',
-      bio: {
-        ru: 'Столичный филиал · Форумы, арены, социальные проекты и молодёжное комьюнити',
-        kz: 'Елордалық филиал · Форумдар, ареналар, әлеуметтік жобалар және жастар ортасы',
-      },
-      posts: '92',
-      followers: '3.8K',
-      url: 'https://www.instagram.com/zharyq_volunteers/',
-      badgeColor: 'from-sky-500 to-blue-600',
     },
   ],
 };
