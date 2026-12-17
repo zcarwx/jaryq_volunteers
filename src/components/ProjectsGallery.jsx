@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HeartHandshake, Users, Music, Trophy, Sparkles } from 'lucide-react';
+import { HeartHandshake, PartyPopper, Music, Trophy, Sparkles } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
 import { SectionHeader, SECTION_BG, BRAND_CARD, BADGE_SAND } from './SectionHeader';
 
 const CATEGORY_ICONS = {
   social: HeartHandshake,
-  meetings: Users,
+  meetings: PartyPopper,
   culture: Music,
   sport: Trophy,
 };

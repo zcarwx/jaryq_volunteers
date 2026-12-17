@@ -54,9 +54,9 @@ export function SoaringBird({ className = '' }) {
 }
 
 /** Ready-made background layer for the hero / sky sections. */
-export function BrandOrnaments({ className = '' }) {
+export function BrandOrnaments({ className = '', tone = 'text-white' }) {
   return (
-    <div className={`absolute inset-0 overflow-hidden pointer-events-none select-none text-white ${className}`} aria-hidden="true">
+    <div className={`absolute inset-0 overflow-hidden pointer-events-none select-none ${tone} ${className}`} aria-hidden="true">
       {/* Rising sun behind the headline */}
       <SunRays className="absolute left-1/2 -translate-x-1/2 bottom-0 w-[900px] max-w-none sm:w-[1200px] opacity-[0.12]" />
 

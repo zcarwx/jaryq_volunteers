@@ -26,7 +26,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 backdrop-blur-xl border-b border-white/20 ${
         scrolled
           ? 'bg-brand-azure/80 shadow-lg shadow-brand-ink/15'
-          : 'bg-gradient-to-r from-brand-azure/45 to-brand-sky/35'
+          : 'bg-gradient-to-r from-brand-azure/90 to-brand-sky/85'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

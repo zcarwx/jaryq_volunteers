@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   Handshake,
-  BarChart3,
+  FileText,
   Clapperboard,
   ArrowRight,
   Instagram,
@@ -11,6 +11,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { DEPARTMENTS_DATA, SOCIALS_DATA } from '../data/siteData';
+import { BrandLogo } from './BrandLogo';
 import {
   SectionHeader,
   SkyBackdrop,
@@ -24,7 +25,7 @@ import {
 
 const DEPT_ICONS = {
   Handshake,
-  BarChart3,
+  FileText,
   Clapperboard,
 };
 
@@ -51,15 +52,11 @@ function DepartmentVisual({ dept }) {
   return (
     <div className="relative h-52 sm:h-56 overflow-hidden bg-gradient-to-br from-[#6BAEE0]/30 via-[#F4F9FD] to-white flex flex-col items-center justify-center p-6">
       <div className="absolute inset-0 bg-grid-pattern opacity-45" />
-      <div className="relative z-10 flex items-end gap-2.5 mb-3">
-        <span className="w-3.5 h-8 rounded-t-md bg-brand-sand border border-brand-sand" />
-        <span className="w-3.5 h-14 rounded-t-md bg-[#6BAEE0] border border-[#6BAEE0]" />
-        <span className="w-3.5 h-20 rounded-t-md bg-gradient-to-t from-brand-ink to-brand-azure shadow-lg shadow-brand-ink/25" />
-        <span className="w-3.5 h-11 rounded-t-md bg-brand-azure/60 border border-brand-azure/60" />
+      <div className="relative z-10 w-20 h-20 rounded-3xl bg-gradient-to-br from-brand-azure to-brand-ink text-white flex items-center justify-center shadow-xl shadow-brand-ink/25 mb-4 rotate-[-4deg]">
+        <Icon className="w-9 h-9" />
       </div>
       <div className={`${BADGE_SAND} relative z-10 px-3 py-1 text-xs tracking-widest uppercase shadow-sm`}>
-        <Icon className="w-3.5 h-3.5 text-brand-azure" />
-        <span>ZHARYQ ANALYTICS</span>
+        <span>ZHARYQ</span>
       </div>
       <div className="absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-white to-transparent" />
     </div>
@@ -111,14 +108,28 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                       </p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onSelectDepartment(dept)}
-                      className={`${BTN_SECONDARY} w-full px-5 py-3 text-sm hover:!bg-brand-azure hover:!text-white hover:border-transparent`}
-                    >
-                      <span>{DEPARTMENTS_DATA.moreButton[lang]}</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
+                    <div className="flex flex-col gap-2.5">
+                      <button
+                        type="button"
+                        onClick={() => onSelectDepartment(dept)}
+                        className={`${BTN_SECONDARY} w-full px-5 py-3 text-sm hover:!bg-brand-azure hover:!text-white hover:border-transparent`}
+                      >
+                        <span>{DEPARTMENTS_DATA.moreButton[lang]}</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                      {dept.instagram && (
+                        <a
+                          href={dept.instagram}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-brand-azure hover:text-brand-ink hover:bg-brand-sand/40 transition-colors"
+                        >
+                          <Instagram className="w-4 h-4" />
+                          <span>{DEPARTMENTS_DATA.instagramButton[lang]}</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </div>
                   </div>
                 </motion.div>
               );
@@ -137,7 +148,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
           />
 
           <div className="grid grid-cols-1 gap-6 sm:gap-8 max-w-2xl mx-auto">
-            {SOCIALS_DATA.profiles.map((profile, idx) => (
+            {SOCIALS_DATA.profiles.filter((profile) => profile.url).map((profile, idx) => (
               <motion.div
                 key={profile.id}
                 initial={{ opacity: 0, y: 24 }}
@@ -152,8 +163,13 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                     <div
                       className={`w-16 h-16 rounded-full p-[2.5px] bg-gradient-to-tr ${profile.badgeColor} shrink-0 shadow-md shadow-brand-ink/15`}
                     >
-                      <div className="w-full h-full rounded-full bg-white flex items-center justify-center">
-                        <Sun className="w-7 h-7 text-brand-azure" />
+                      <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
+                        <BrandLogo
+                          src={profile.logo}
+                          alt={profile.name}
+                          className="w-full h-full object-cover"
+                          fallback={<Sun className="w-7 h-7 text-brand-azure" />}
+                        />
                       </div>
                     </div>
                     <div>
@@ -173,6 +189,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                 </div>
 
                 {/* Counters */}
+                {profile.posts && profile.followers && (
                 <div className="grid grid-cols-2 gap-3 p-3.5 rounded-2xl bg-[#F4F9FD] border border-brand-azure/15">
                   <div className="text-center">
                     <div className="font-display text-xl font-extrabold text-brand-ink tabular-nums">
@@ -187,6 +204,7 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
                     <div className="text-xs text-slate-600">{SOCIALS_DATA.followersLabel[lang]}</div>
                   </div>
                 </div>
+                )}
 
                 <p className="text-sm text-slate-600 leading-relaxed">{profile.bio[lang]}</p>
 

@@ -11,3 +11,4 @@ export * from './commonData';
 export * from './projectsData';
 export * from './branchesData';
 export * from './departmentsData';
+export * from './teamsData';

@@ -40,6 +40,11 @@ export const VOLUNTEERS_DATA = {
     kz: 'Қуатымен, жауапкершілігімен және үлесімен бүкіл ZHARYQ қозғалысын шабыттандыратын жандар.',
   },
   badgeText: { ru: '★ Волонтёр года', kz: '★ Жыл еріктісі' },
+  /**
+   * `team` — id команды из TEAMS_DATA (teamsData.js), например 'dazzle-crew'.
+   * Пока пусто, бейдж команды не показывается.
+   * TODO: указать команду каждого волонтёра года.
+   */
   items: [
     {
       id: 1,
@@ -50,6 +55,7 @@ export const VOLUNTEERS_DATA = {
         kz: 'Қалалық іс-шараларда 40-тан астам ауысым және жаңа еріктілерге тұрақты қолдау.',
       },
       image: `${import.meta.env.BASE_URL}images/volunteer-1.jpg`,
+      team: '',
     },
     {
       id: 2,
@@ -60,6 +66,7 @@ export const VOLUNTEERS_DATA = {
         kz: 'Спорттық турнирлерді үйлестіру және ең қарбалас сәттердегі нақты логистика.',
       },
       image: `${import.meta.env.BASE_URL}images/volunteer-2.jpg`,
+      team: '',
     },
     {
       id: 3,
@@ -70,6 +77,7 @@ export const VOLUNTEERS_DATA = {
         kz: '325 еріктілік сағат, ірі концерттердегі көшбасшылық және шынайы жігер.',
       },
       image: `${import.meta.env.BASE_URL}images/volunteer-3.jpg`,
+      team: '',
     },
     {
       id: 4,
@@ -80,6 +88,7 @@ export const VOLUNTEERS_DATA = {
         kz: 'Спорт және мәдениет алаңдарының сенімді тимлиді, мінсіз тәртіп үлгісі.',
       },
       image: `${import.meta.env.BASE_URL}images/volunteer-4.jpg`,
+      team: '',
     },
     {
       id: 5,
@@ -91,6 +100,7 @@ export const VOLUNTEERS_DATA = {
       },
       // При наличии volunteer-5.jpg можно заменить путь ниже
       image: `${import.meta.env.BASE_URL}images/244A7GW2RZrRAl7xZBJ9Xjv3Gk.jpg`,
+      team: '',
     },
   ],
 };

@@ -3,6 +3,7 @@ import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { AboutAndStats } from './components/AboutAndStats';
+import { TeamsAndManagement } from './components/TeamsAndManagement';
 import { DirectionsAndBenefits } from './components/DirectionsAndBenefits';
 import { ProjectsGallery } from './components/ProjectsGallery';
 import { BranchesAndTeam } from './components/BranchesAndTeam';
@@ -34,6 +35,7 @@ export default function App() {
         <main className="flex-1">
           <Hero lang={lang} onOpenModal={handleOpenModal} />
           <AboutAndStats lang={lang} />
+          <TeamsAndManagement lang={lang} />
           <DirectionsAndBenefits lang={lang} />
           <ProjectsGallery lang={lang} />
           <BranchesAndTeam lang={lang} />

@@ -3,15 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, CheckCircle2, AlertTriangle, Loader2, ExternalLink } from 'lucide-react';
 import { FORM_OPTIONS, GOOGLE_FORM_CONFIG, MODAL_TEXT } from '../../data/siteData';
 
-// Telegram: @username, 5–32 символа (буквы, цифры, _), начинается с буквы.
-const TELEGRAM_RE = /^@?[a-zA-Z][a-zA-Z0-9_]{4,31}$/;
-// Телефон: 10–15 цифр, допускается ведущий +, пробелы, дефисы и скобки.
+// Номер WhatsApp: 10–15 цифр, допускается ведущий +, пробелы, дефисы и скобки.
 const PHONE_RE = /^\+?\d{10,15}$/;
 
 function isValidContact(value) {
-  const v = value.trim();
-  if (TELEGRAM_RE.test(v)) return true;
-  return PHONE_RE.test(v.replace(/[\s()-]/g, ''));
+  return PHONE_RE.test(value.trim().replace(/[\s()-]/g, ''));
 }
 
 export function ApplicationModal({ isOpen, initialDirection, lang, onClose }) {
@@ -71,8 +67,8 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose }) {
       nextErrors.age = MODAL_TEXT.errors.ageRequired[lang];
     } else if (Number.isNaN(numericAge) || numericAge < 10 || numericAge > 99) {
       nextErrors.age = MODAL_TEXT.errors.ageInvalid[lang];
-    } else if (numericAge < 15) {
-      nextErrors.age = MODAL_TEXT.errors.ageUnder15[lang];
+    } else if (numericAge < 14) {
+      nextErrors.age = MODAL_TEXT.errors.ageUnder14[lang];
     }
 
     if (!isValidContact(contact)) {
@@ -236,7 +232,7 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose }) {
                       </label>
                       <input
                         type="number"
-                        min="10"
+                        min="14"
                         max="99"
                         value={age}
                         onChange={(e) => {
@@ -297,7 +293,9 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose }) {
                       {MODAL_TEXT.fields.contact.label[lang]} *
                     </label>
                     <input
-                      type="text"
+                      type="tel"
+                      inputMode="tel"
+                      autoComplete="tel"
                       value={contact}
                       onChange={(e) => {
                         setContact(e.target.value);

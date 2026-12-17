@@ -5,7 +5,7 @@
 export const PROJECT_CATEGORIES = [
   { id: 'all', label: { ru: 'Все', kz: 'Барлығы' } },
   { id: 'social', label: { ru: 'Социальные', kz: 'Әлеуметтік' } },
-  { id: 'meetings', label: { ru: 'Встречи', kz: 'Кездесулер' } },
+  { id: 'meetings', label: { ru: 'Развлекательные', kz: 'Ойын-сауық' } },
   { id: 'culture', label: { ru: 'Культура', kz: 'Мәдениет' } },
   { id: 'sport', label: { ru: 'Спорт', kz: 'Спорт' } },
 ];
@@ -45,7 +45,7 @@ export const PROJECTS_DATA = {
       title: { ru: 'Субботники', kz: 'Қалалық сенбіліктер' },
       category: 'social',
       categoryLabel: { ru: 'Социальные', kz: 'Әлеуметтік' },
-      // Загрузите public/images/project-12.jpg и пропишите '/images/project-12.jpg'
+      // TODO: положите фото с субботника в public/images/project-12.jpg
       image: `${import.meta.env.BASE_URL}images/project-12.jpg`,
       gradient: 'from-sky-100 via-cyan-50 to-blue-100',
     },
@@ -53,7 +53,7 @@ export const PROJECTS_DATA = {
       id: 4,
       title: { ru: 'Форумы', kz: 'Жастар форумдары' },
       category: 'meetings',
-      categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
+      categoryLabel: { ru: 'Развлекательные', kz: 'Ойын-сауық' },
       image: `${import.meta.env.BASE_URL}images/project-10.jpg`,
       gradient: 'from-blue-100 via-sky-50 to-indigo-100',
     },
@@ -61,7 +61,7 @@ export const PROJECTS_DATA = {
       id: 5,
       title: { ru: 'Вебинары', kz: 'Вебинарлар' },
       category: 'meetings',
-      categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
+      categoryLabel: { ru: 'Развлекательные', kz: 'Ойын-сауық' },
       image: `${import.meta.env.BASE_URL}images/project-6.webp`,
       gradient: 'from-indigo-100 via-sky-50 to-cyan-100',
     },
@@ -69,7 +69,7 @@ export const PROJECTS_DATA = {
       id: 6,
       title: { ru: 'Праздники', kz: 'Мерекелік кештер' },
       category: 'meetings',
-      categoryLabel: { ru: 'Встречи', kz: 'Кездесулер' },
+      categoryLabel: { ru: 'Развлекательные', kz: 'Ойын-сауық' },
       image: `${import.meta.env.BASE_URL}images/project-9.jpg`,
       gradient: 'from-sky-100 via-indigo-50 to-blue-100',
     },

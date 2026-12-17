@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, Instagram, ArrowUpRight, Star, Sparkles } from 'lucide-react';
-import { BRANCHES_DATA, VOLUNTEERS_DATA } from '../data/siteData';
+import { BRANCHES_DATA, VOLUNTEERS_DATA, getTeamById } from '../data/siteData';
+import { BrandLogo } from './BrandLogo';
 import {
   SectionHeader,
   SkyBackdrop,
@@ -16,6 +17,7 @@ import {
 function VolunteerCard({ volunteer, badgeText, lang, idx }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(volunteer.image) && !imgFailed;
+  const team = getTeamById(volunteer.team);
 
   const initials = volunteer.name
     .split(' ')
@@ -63,6 +65,18 @@ function VolunteerCard({ volunteer, badgeText, lang, idx }) {
       {/* Info */}
       <div className="p-5 flex-1 flex flex-col justify-between bg-white">
         <div>
+          {/* Team badge */}
+          {team && (
+            <span className="inline-flex items-center gap-2 max-w-full mb-3 pl-1 pr-3 py-1 rounded-full bg-[#F4F9FD] border border-brand-azure/15">
+              <BrandLogo
+                src={team.logo}
+                alt=""
+                className="w-6 h-6 rounded-full object-cover ring-1 ring-brand-azure/15 shrink-0"
+                fallback={<Sparkles className="w-4 h-4 text-brand-azure ml-1" />}
+              />
+              <span className="text-[11px] font-bold text-brand-ink truncate">{team.name}</span>
+            </span>
+          )}
           <p className="text-[11px] font-bold uppercase tracking-wider text-brand-azure mb-1">
             {volunteer.period[lang]}
           </p>
