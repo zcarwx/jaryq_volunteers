@@ -4,6 +4,7 @@
 
 import { BRAND_ASSETS } from './commonData';
 import { CONFIG } from './siteConfig';
+import { TELEGRAM_BOT_USERNAME, TELEGRAM_CHANNEL_URL, getBotDeepLink } from '../lib/supabase';
 
 export const DEPARTMENTS_DATA = {
   eyebrow: { ru: 'Структура', kz: 'Құрылым' },
@@ -139,9 +140,32 @@ export const SOCIALS_DATA = {
     followers: CONFIG.INSTAGRAM_STATS.followers,
     url: CONFIG.SOCIALS.instagram,
   },
+  /** Telegram — карточка видна, только когда ссылка задана в .env (см. .env.example). */
+  telegram: [
+    {
+      id: 'channel',
+      title: { ru: 'Telegram-канал', kz: 'Telegram-арна' },
+      desc: {
+        ru: 'Новости, анонсы и открытые наборы — первыми.',
+        kz: 'Жаңалықтар, анонстар және ашық іріктеулер — бірінші болып.',
+      },
+      button: { ru: 'Подписаться', kz: 'Жазылу' },
+      url: TELEGRAM_CHANNEL_URL || CONFIG.SOCIALS.telegram,
+    },
+    {
+      id: 'bot',
+      title: { ru: 'Telegram-бот', kz: 'Telegram-бот' },
+      handle: TELEGRAM_BOT_USERNAME && `@${TELEGRAM_BOT_USERNAME}`,
+      desc: {
+        ru: 'Запись на мероприятия и привязка твоей анкеты.',
+        kz: 'Іс-шараларға жазылу және анкетаңды байланыстыру.',
+      },
+      button: { ru: 'Открыть бота', kz: 'Ботты ашу' },
+      url: getBotDeepLink(),
+    },
+  ],
   /** Дополнительные каналы — показываются, только когда в CONFIG.SOCIALS задан url. */
   extra: [
-    { id: 'telegram', name: 'Telegram', url: CONFIG.SOCIALS.telegram },
     { id: 'tiktok', name: 'TikTok', url: CONFIG.SOCIALS.tiktok },
   ],
 };

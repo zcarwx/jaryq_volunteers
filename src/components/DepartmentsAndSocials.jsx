@@ -9,6 +9,7 @@ import {
   BadgeCheck,
   ExternalLink,
   Send,
+  Bot,
   Music2,
 } from 'lucide-react';
 import { DEPARTMENTS_DATA, SOCIALS_DATA, UI_TEXT, formatCompact } from '../data/siteData';
@@ -30,7 +31,8 @@ const DEPT_ICONS = {
   Clapperboard,
 };
 
-const EXTRA_ICONS = { telegram: Send, tiktok: Music2 };
+const EXTRA_ICONS = { tiktok: Music2 };
+const TELEGRAM_ICONS = { channel: Send, bot: Bot };
 
 /**
  * Квадратные логотипы отделов в широком контейнере: object-contain + белая
@@ -118,10 +120,33 @@ function InstagramCard({ profile, lang }) {
   );
 }
 
+function TelegramCard({ item, lang }) {
+  const Icon = TELEGRAM_ICONS[item.id] || Send;
+  return (
+    <div className={`${BRAND_CARD} flex-1 min-w-[240px] p-6 flex flex-col justify-between gap-5`}>
+      <div className="flex items-start gap-4">
+        <div className="w-12 h-12 rounded-2xl bg-brand-sand/50 border border-brand-sand flex items-center justify-center text-brand-azure shrink-0">
+          <Icon className="w-5 h-5" aria-hidden="true" />
+        </div>
+        <div className="min-w-0">
+          <h3 className="font-display text-lg font-extrabold text-brand-ink">{item.title[lang]}</h3>
+          {item.handle && <p className="text-sm font-medium text-brand-azure break-all">{item.handle}</p>}
+          <p className="mt-1 text-sm text-slate-600 leading-relaxed">{item.desc[lang]}</p>
+        </div>
+      </div>
+      <a href={item.url} target="_blank" rel="noopener noreferrer" className={`${BTN_SECONDARY} w-full px-5 py-3 text-sm`}>
+        <span>{item.button[lang]}</span>
+        <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
+
 export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
   const ig = SOCIALS_DATA.instagram;
   const extras = SOCIALS_DATA.extra.filter((s) => s.url);
-  const channelsCount = (ig.url ? 1 : 0) + extras.length;
+  const telegram = SOCIALS_DATA.telegram.filter((s) => s.url);
+  const channelsCount = (ig.url ? 1 : 0) + telegram.length + extras.length;
   const socialsTitle = channelsCount > 1 ? SOCIALS_DATA.titleMany : SOCIALS_DATA.titleSingle;
 
   return (
@@ -207,6 +232,14 @@ export function DepartmentsAndSocials({ lang, onSelectDepartment }) {
 
             <div className="grid grid-cols-1 gap-6 sm:gap-8 max-w-2xl mx-auto">
               {ig.url && <InstagramCard profile={ig} lang={lang} />}
+
+              {telegram.length > 0 && (
+                <div className="flex flex-wrap gap-6">
+                  {telegram.map((item) => (
+                    <TelegramCard key={item.id} item={item} lang={lang} />
+                  ))}
+                </div>
+              )}
 
               {extras.length > 0 && (
                 <div className="flex flex-wrap justify-center gap-3">

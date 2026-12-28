@@ -1,8 +1,20 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HeartHandshake, PartyPopper, Music, Trophy, Sparkles, GraduationCap } from 'lucide-react';
-import { PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
-import { SectionHeader, SECTION_BG, BRAND_CARD, BADGE_SAND } from './SectionHeader';
+import {
+  HeartHandshake,
+  PartyPopper,
+  Music,
+  Trophy,
+  Sparkles,
+  GraduationCap,
+  CalendarDays,
+  MapPin,
+  Users,
+  Send,
+} from 'lucide-react';
+import { OPEN_PROJECTS_DATA, PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
+import { supabase, formatDate, getBotDeepLink, localized } from '../lib/supabase';
+import { SectionHeader, SECTION_BG, BRAND_CARD, BADGE_SAND, BTN_PRIMARY } from './SectionHeader';
 
 const CATEGORY_ICONS = {
   social: HeartHandshake,
@@ -60,6 +72,129 @@ function ProjectCard({ project, lang }) {
   );
 }
 
+function OpenProjectCard({ project, lang }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const date = formatDate(project.event_date, lang, { withTime: true });
+  const limit = project.spots_limit || 0;
+  const taken = project.spots_taken || 0;
+  const isFull = limit > 0 && taken >= limit;
+  const joinUrl = getBotDeepLink(`reg_${project.id}`);
+
+  return (
+    <article className={`${BRAND_CARD} overflow-hidden group flex flex-col h-full`}>
+      <div className="relative aspect-[16/10] overflow-hidden bg-[#F4F9FD]">
+        {project.cover_url && !imgFailed ? (
+          <img
+            src={project.cover_url}
+            alt=""
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="w-full h-full bg-gradient-to-br from-brand-cloud via-white to-brand-sand/40 flex items-center justify-center">
+            <div className="absolute inset-0 bg-grid-pattern opacity-40" />
+            <div className="relative w-14 h-14 rounded-2xl bg-white/90 border border-brand-azure/20 flex items-center justify-center text-brand-azure shadow-md shadow-brand-ink/10">
+              <CalendarDays className="w-7 h-7" aria-hidden="true" />
+            </div>
+          </div>
+        )}
+        {!isFull && (
+          <span className={`${BADGE_SAND} absolute top-3.5 left-3.5 px-3 py-1 text-xs shadow-sm`}>
+            {OPEN_PROJECTS_DATA.badge[lang]}
+          </span>
+        )}
+      </div>
+
+      <div className="p-5 sm:p-6 flex-1 flex flex-col bg-white">
+        <h4 className="font-display text-lg font-bold text-brand-ink break-words">{localized(project, 'title', lang)}</h4>
+
+        <ul className="mt-3 mb-5 space-y-2 text-sm text-slate-600">
+          {date && (
+            <li className="flex items-start gap-2">
+              <CalendarDays className="w-4 h-4 mt-0.5 text-brand-azure shrink-0" aria-hidden="true" />
+              <span>{date}</span>
+            </li>
+          )}
+          {project.location && (
+            <li className="flex items-start gap-2">
+              <MapPin className="w-4 h-4 mt-0.5 text-brand-azure shrink-0" aria-hidden="true" />
+              <span className="break-words min-w-0">{project.location}</span>
+            </li>
+          )}
+          {limit > 0 && (
+            <li className="flex items-start gap-2">
+              <Users className="w-4 h-4 mt-0.5 text-brand-azure shrink-0" aria-hidden="true" />
+              <span>
+                {OPEN_PROJECTS_DATA.spots[lang]}:{' '}
+                <span className="font-bold text-brand-ink tabular-nums">
+                  {taken} / {limit}
+                </span>
+              </span>
+            </li>
+          )}
+        </ul>
+
+        {isFull ? (
+          <p className="mt-auto rounded-xl bg-brand-cloud px-5 py-3 text-center text-sm font-bold text-slate-600">
+            {OPEN_PROJECTS_DATA.full[lang]}
+          </p>
+        ) : (
+          joinUrl && (
+            <a
+              href={joinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${BTN_PRIMARY} mt-auto w-full px-5 py-3 text-sm`}
+            >
+              <Send className="w-4 h-4" aria-hidden="true" />
+              <span>{OPEN_PROJECTS_DATA.joinButton[lang]}</span>
+            </a>
+          )
+        )}
+      </div>
+    </article>
+  );
+}
+
+/** Блок «Открытые наборы». Нет Supabase или открытых проектов — ничего не рендерит. */
+function OpenProjects({ lang }) {
+  const [projects, setProjects] = useState([]);
+
+  useEffect(() => {
+    if (!supabase) return undefined;
+    let ignore = false;
+    supabase
+      .from('projects')
+      .select('id, title_ru, title_kz, event_date, location, spots_limit, spots_taken, cover_url')
+      .eq('status', 'open')
+      .order('event_date', { ascending: true })
+      .then(({ data }) => {
+        if (!ignore) setProjects(data || []);
+      });
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  if (projects.length === 0) return null;
+
+  return (
+    <div className="mb-14 sm:mb-16">
+      <h3 className="font-display text-xl sm:text-2xl font-extrabold text-brand-ink text-center mb-6 sm:mb-8">
+        {OPEN_PROJECTS_DATA.title[lang]}
+      </h3>
+      <div className="flex flex-wrap justify-center gap-5">
+        {projects.map((project) => (
+          <div key={project.id} className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)]">
+            <OpenProjectCard project={project} lang={lang} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function ProjectsGallery({ lang }) {
   const [activeCategory, setActiveCategory] = useState('all');
 
@@ -76,6 +211,8 @@ export function ProjectsGallery({ lang }) {
           title={PROJECTS_DATA.title[lang]}
           subtitle={PROJECTS_DATA.subtitle[lang]}
         />
+
+        <OpenProjects lang={lang} />
 
         {/* Filter Tabs */}
         <div className="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5 mb-10 sm:mb-12">

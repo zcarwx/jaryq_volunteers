@@ -57,7 +57,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
           </a>
 
           {/* Center: Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -66,7 +66,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                   e.preventDefault();
                   handleNavClick(link.id);
                 }}
-                className="px-3 py-2 text-sm font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap"
+                className="px-2.5 py-2 text-sm font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap"
               >
                 {link.label[lang]}
               </a>
@@ -124,7 +124,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden p-2.5 rounded-xl bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              className="xl:hidden p-2.5 rounded-xl bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors cursor-pointer"
               aria-label={mobileOpen ? UI_TEXT.menuClose[lang] : UI_TEXT.menuOpen[lang]}
               aria-expanded={mobileOpen}
               aria-controls="mobile-menu"
@@ -144,7 +144,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
             id="mobile-menu"
-            className="lg:hidden overflow-hidden bg-brand-azure/90 backdrop-blur-xl border-b border-white/15"
+            className="xl:hidden overflow-hidden bg-brand-azure/90 backdrop-blur-xl border-b border-white/15"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map((link) => (

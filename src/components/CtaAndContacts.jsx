@@ -9,6 +9,7 @@ import {
   MessageCircle,
   Instagram,
   Send,
+  Bot,
   Music2,
   MapPin,
   ShieldCheck,
@@ -23,6 +24,7 @@ import {
   MODAL_TEXT,
   whatsappLink,
 } from '../data/siteData';
+import { TELEGRAM_BOT_USERNAME, TELEGRAM_CHANNEL_URL, getBotDeepLink } from '../lib/supabase';
 import { SECTION_BG, BRAND_CARD, BADGE_SAND, BTN_PRIMARY, BTN_SECONDARY, SkyBackdrop } from './SectionHeader';
 import { KoshkarMuiz, SunRays } from './BrandOrnaments';
 import { BrandMark, StarIcon } from './BrandMark';
@@ -57,6 +59,8 @@ export function CtaAndContacts({ lang, onOpenModal, onOpenPartner, onOpenPrivacy
   const { CONTACTS, SOCIALS } = CONFIG;
   const wa = whatsappLink(MODAL_TEXT.whatsappMessage[lang]);
   const address = CONTACTS.address[lang];
+  const telegramChannel = TELEGRAM_CHANNEL_URL || SOCIALS.telegram;
+  const telegramBot = getBotDeepLink();
 
   const contactCards = [
     CONTACTS.phone && {
@@ -89,11 +93,33 @@ export function CtaAndContacts({ lang, onOpenModal, onOpenPartner, onOpenPrivacy
       label: CONTACTS_DATA.instagramLabel[lang],
       value: SOCIALS.instagramHandle,
     },
+    telegramChannel && {
+      key: 'telegram-channel',
+      href: telegramChannel,
+      external: true,
+      icon: Send,
+      label: CONTACTS_DATA.telegramChannelLabel[lang],
+      value: CONTACTS_DATA.telegramChannelAction[lang],
+    },
+    telegramBot && {
+      key: 'telegram-bot',
+      href: telegramBot,
+      external: true,
+      icon: Bot,
+      label: CONTACTS_DATA.telegramBotLabel[lang],
+      value: `@${TELEGRAM_BOT_USERNAME}`,
+    },
   ].filter(Boolean);
 
   const socialLinks = [
     SOCIALS.instagram && { key: 'instagram', href: SOCIALS.instagram, icon: Instagram, name: 'Instagram' },
-    SOCIALS.telegram && { key: 'telegram', href: SOCIALS.telegram, icon: Send, name: 'Telegram' },
+    telegramChannel && {
+      key: 'telegram-channel',
+      href: telegramChannel,
+      icon: Send,
+      name: CONTACTS_DATA.telegramChannelLabel[lang],
+    },
+    telegramBot && { key: 'telegram-bot', href: telegramBot, icon: Bot, name: CONTACTS_DATA.telegramBotLabel[lang] },
     SOCIALS.tiktok && { key: 'tiktok', href: SOCIALS.tiktok, icon: Music2, name: 'TikTok' },
     wa && { key: 'whatsapp', href: wa, icon: MessageCircle, name: 'WhatsApp' },
   ].filter(Boolean);

@@ -60,6 +60,7 @@ export const NAV_LINKS = [
   { id: 'about', label: { ru: 'О нас', kz: 'Біз туралы' } },
   { id: 'directions', label: { ru: 'Направления', kz: 'Бағыттар' } },
   { id: 'projects', label: { ru: 'Проекты', kz: 'Жобалар' } },
+  { id: 'news', label: { ru: 'Новости', kz: 'Жаңалықтар' } },
   { id: 'branches', label: { ru: 'Филиалы', kz: 'Филиалдар' } },
   { id: 'team', label: { ru: 'Команда', kz: 'Команда' } },
   { id: 'departments', label: { ru: 'Отделы', kz: 'Бөлімдер' } },
@@ -319,8 +320,62 @@ export const CONTACTS_DATA = {
   whatsappAction: { ru: 'Написать в WhatsApp', kz: 'WhatsApp-қа жазу' },
   emailLabel: { ru: 'Электронная почта', kz: 'Электрондық пошта' },
   instagramLabel: { ru: 'Instagram', kz: 'Instagram' },
+  telegramChannelLabel: { ru: 'Telegram-канал', kz: 'Telegram-арна' },
+  telegramChannelAction: { ru: 'Читать канал', kz: 'Арнаны оқу' },
+  telegramBotLabel: { ru: 'Telegram-бот', kz: 'Telegram-бот' },
   joinButton: { ru: 'Вступить к нам', kz: 'Бізге қосылу' },
   partnerButton: { ru: 'Сотрудничество', kz: 'Серіктестік' },
+};
+
+/** Telegram в анкете волонтёра (остальные тексты анкеты — MODAL_TEXT в formsData.js). */
+export const TELEGRAM_FORM_TEXT = {
+  usernamePattern: /^@?[a-zA-Z0-9_]{5,32}$/,
+  label: { ru: 'Telegram (необязательно)', kz: 'Telegram (міндетті емес)' },
+  placeholder: { ru: '@username', kz: '@username' },
+  invalid: {
+    ru: 'Укажи username латиницей, от 5 до 32 символов, например: @zharyq_friend',
+    kz: 'Username-ді латын әріптерімен жаз, 5–32 таңба, мысалы: @zharyq_friend',
+  },
+  botHint: {
+    ru: 'Открой нашего бота и нажми «Старт», чтобы привязать анкету и получать анонсы в Telegram.',
+    kz: 'Анкетаңды байланыстырып, анонстарды Telegram-да алу үшін ботты ашып, «Старт» батырмасын бас.',
+  },
+  botButton: { ru: 'Перейти в Telegram-бот', kz: 'Telegram-ботқа өту' },
+};
+
+/** Новости: сами публикации — в таблице Supabase `news`, редактируются в #/admin. */
+export const NEWS_DATA = {
+  eyebrow: { ru: 'Новости', kz: 'Жаңалықтар' },
+  title: { ru: 'Что нового', kz: 'Не жаңалық бар' },
+  subtitle: {
+    ru: 'Анонсы, события и отчёты о том, что мы уже сделали вместе.',
+    kz: 'Анонстар, іс-шаралар және бірге атқарған істеріміз туралы есептер.',
+  },
+  categories: [
+    { id: 'all', label: { ru: 'Все', kz: 'Барлығы' } },
+    { id: 'news', label: { ru: 'Новости', kz: 'Жаңалықтар' } },
+    { id: 'event', label: { ru: 'События', kz: 'Іс-шаралар' } },
+    { id: 'report', label: { ru: 'Отчёты', kz: 'Есептер' } },
+  ],
+  readMore: { ru: 'Читать', kz: 'Оқу' },
+  showMore: { ru: 'Показать ещё', kz: 'Тағы көрсету' },
+  loading: { ru: 'Загружаем новости...', kz: 'Жаңалықтар жүктелуде...' },
+  emptyTitle: { ru: 'Скоро здесь появятся новости', kz: 'Жақында мұнда жаңалықтар пайда болады' },
+  emptyDesc: {
+    ru: 'Мы готовим первые публикации о событиях и наборах.',
+    kz: 'Іс-шаралар мен іріктеулер туралы алғашқы жарияланымдарды дайындап жатырмыз.',
+  },
+  emptyCategory: { ru: 'В этой категории пока нет публикаций.', kz: 'Бұл санатта әзірге жарияланым жоқ.' },
+  channelButton: { ru: 'Открыть Telegram-канал', kz: 'Telegram-арнаны ашу' },
+};
+
+/** Открытые наборы: таблица Supabase `projects`, status = 'open'. */
+export const OPEN_PROJECTS_DATA = {
+  title: { ru: 'Открытые наборы', kz: 'Ашық іріктеулер' },
+  badge: { ru: 'Набор открыт', kz: 'Қабылдау ашық' },
+  spots: { ru: 'Занято мест', kz: 'Толған орын' },
+  full: { ru: 'Мест больше нет', kz: 'Бос орын қалмады' },
+  joinButton: { ru: 'Записаться в Telegram', kz: 'Telegram-да жазылу' },
 };
 
 export const FOOTER_DATA = {

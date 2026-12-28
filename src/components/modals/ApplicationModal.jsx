@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, Info } from 'lucide-react';
-import { CONFIG, FORM_COMMON, FORM_OPTIONS, MODAL_TEXT } from '../../data/siteData';
+import { CheckCircle2, Info, Send } from 'lucide-react';
+import { CONFIG, FORM_COMMON, FORM_OPTIONS, MODAL_TEXT, TELEGRAM_FORM_TEXT } from '../../data/siteData';
+import { supabase, getBotDeepLink } from '../../lib/supabase';
 import {
   ModalShell,
   ModalHeader,
@@ -20,7 +21,24 @@ import {
 const PHONE_RE = /^\+?\d{10,15}$/;
 export const isValidPhone = (value) => PHONE_RE.test(value.trim().replace(/[\s()-]/g, ''));
 
-const EMPTY = { name: '', age: '', contact: '', about: '', consent: false };
+const EMPTY = { name: '', age: '', contact: '', telegram: '', about: '', consent: false };
+
+/**
+ * Сохраняет заявку и возвращает её id для ссылки на бота.
+ * id создаём в браузере, а не читаем через .select(): иначе анонимным посетителям
+ * пришлось бы открыть чтение таблицы с персональными данными.
+ */
+async function saveApplication(row) {
+  const table = supabase.from('volunteer_applications');
+  const id = crypto.randomUUID?.();
+  const { error } = await table.insert(id ? { id, ...row } : row);
+  if (!error) return id || '';
+  if (error.code !== '22P02') throw error;
+  // id в таблице числовой, а не uuid — его назначит сама база.
+  const retry = await table.insert(row);
+  if (retry.error) throw retry.error;
+  return '';
+}
 
 export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOpenPrivacy }) {
   const [values, setValues] = useState(EMPTY);
@@ -29,6 +47,7 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [status, setStatus] = useState('form'); // form | success | notConnected | error
+  const [insertedId, setInsertedId] = useState('');
   const formRef = useRef(null);
   const fid = useFormIds('volunteer');
   const titleId = fid('title');
@@ -59,6 +78,8 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
     else if (age < CONFIG.MIN_AGE) e.age = t.ageUnderMin[lang];
 
     if (!isValidPhone(values.contact)) e.contact = t.contactRequired[lang];
+    const telegram = values.telegram.trim();
+    if (telegram && !TELEGRAM_FORM_TEXT.usernamePattern.test(telegram)) e.telegram = TELEGRAM_FORM_TEXT.invalid[lang];
     if (!values.consent) e.consent = FORM_COMMON.errors.consentRequired[lang];
 
     setErrors(e);
@@ -72,16 +93,35 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
       return;
     }
     setIsSubmitting(true);
+    const telegram = values.telegram.trim().replace(/^@/, '');
+    const about = values.about.trim();
     try {
+      if (supabase) {
+        const id = await saveApplication({
+          name: values.name.trim(),
+          age: Number(values.age),
+          city,
+          direction,
+          whatsapp: values.contact.trim(),
+          telegram_username: telegram || null,
+          about: about || null,
+          lang,
+        });
+        setInsertedId(id);
+        setStatus('success');
+        return;
+      }
       const sent = await submitToGoogleForm(CONFIG.VOLUNTEER_FORM.actionUrl, CONFIG.VOLUNTEER_FORM.entries, {
         name: values.name.trim(),
         age: values.age.trim(),
         city,
         direction,
         contact: values.contact.trim(),
-        about: values.about.trim(),
+        // В Google Форме нет отдельного поля для Telegram — дописываем в «О себе».
+        about: [about, telegram && `Telegram: @${telegram}`].filter(Boolean).join('\n'),
         consent: 'Да',
       });
+      setInsertedId('');
       setStatus(sent ? 'success' : 'notConnected');
     } catch {
       setStatus('error');
@@ -97,6 +137,7 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
     onClose();
   };
 
+  const botLink = getBotDeepLink(`apply_${insertedId || 'new'}`);
   const whatsappText = `${MODAL_TEXT.whatsappMessage[lang]}\n${values.name} · ${values.age} · ${direction}`;
 
   return (
@@ -111,7 +152,17 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
             desc={MODAL_TEXT.successDesc[lang]}
             lang={lang}
             onClose={resetAndClose}
-          />
+          >
+            {botLink && (
+              <>
+                <p className="text-sm text-slate-600 leading-relaxed">{TELEGRAM_FORM_TEXT.botHint[lang]}</p>
+                <a href={botLink} target="_blank" rel="noopener noreferrer" className={`${BTN_BRAND} !w-auto px-7`}>
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <span>{TELEGRAM_FORM_TEXT.botButton[lang]}</span>
+                </a>
+              </>
+            )}
+          </ResultScreen>
         )}
 
         {(status === 'notConnected' || status === 'error') && (
@@ -203,6 +254,22 @@ export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOp
                   value={values.contact}
                   onChange={(e) => set('contact')(e.target.value)}
                   placeholder={MODAL_TEXT.fields.contact.placeholder[lang]}
+                />
+              )}
+            </Field>
+
+            <Field id={fid('telegram')} label={TELEGRAM_FORM_TEXT.label[lang]} error={errors.telegram} lang={lang}>
+              {(p) => (
+                <input
+                  {...p}
+                  name="telegram"
+                  type="text"
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  value={values.telegram}
+                  onChange={(e) => set('telegram')(e.target.value)}
+                  placeholder={TELEGRAM_FORM_TEXT.placeholder[lang]}
                 />
               )}
             </Field>

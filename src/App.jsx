@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -6,12 +6,18 @@ import { AboutAndStats } from './components/AboutAndStats';
 import { TeamsAndManagement } from './components/TeamsAndManagement';
 import { DirectionsAndBenefits } from './components/DirectionsAndBenefits';
 import { ProjectsGallery } from './components/ProjectsGallery';
+import { NewsSection } from './components/NewsSection';
 import { BranchesAndTeam } from './components/BranchesAndTeam';
 import { DepartmentsAndSocials } from './components/DepartmentsAndSocials';
 import { FaqSection } from './components/FaqSection';
 import { CtaAndContacts } from './components/CtaAndContacts';
 import { ApplicationModal, DepartmentModal, PartnerModal, PrivacyModal } from './components/Modals';
 import { SEO_DATA } from './data/siteData';
+
+// Код админки загружается только при открытии #/admin.
+const AdminPage = lazy(() => import('./components/admin/AdminPage').then((m) => ({ default: m.AdminPage })));
+
+const isAdminHash = () => window.location.hash === '#/admin';
 
 function setMeta(selector, content) {
   const el = document.head.querySelector(selector);
@@ -24,6 +30,19 @@ export default function App() {
   const [modalDirection, setModalDirection] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState(null);
   const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
+
+  const [isAdmin, setIsAdmin] = useState(isAdminHash);
+
+  // Простая маршрутизация по hash — работает на GitHub Pages без серверных правил.
+  useEffect(() => {
+    const onHashChange = () => setIsAdmin(isAdminHash());
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (isAdmin) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [isAdmin]);
 
   // Язык документа и SEO-теги — синхронно с переключателем RU / ҚАЗ.
   useEffect(() => {
@@ -42,6 +61,16 @@ export default function App() {
   const openPartner = () => setOpenModal('partner');
   const openPrivacy = () => setIsPrivacyOpen(true);
 
+  if (isAdmin) {
+    return (
+      <MotionConfig reducedMotion="user">
+        <Suspense fallback={<div className="min-h-screen bg-[#F4F9FD]" />}>
+          <AdminPage lang={lang} setLang={setLang} />
+        </Suspense>
+      </MotionConfig>
+    );
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-white text-slate-900 flex flex-col">
@@ -53,6 +82,7 @@ export default function App() {
           <TeamsAndManagement lang={lang} />
           <DirectionsAndBenefits lang={lang} />
           <ProjectsGallery lang={lang} />
+          <NewsSection lang={lang} />
           <BranchesAndTeam lang={lang} />
           <DepartmentsAndSocials lang={lang} onSelectDepartment={setSelectedDepartment} />
           <FaqSection lang={lang} />
