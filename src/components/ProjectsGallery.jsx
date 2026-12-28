@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HeartHandshake, PartyPopper, Music, Trophy, Sparkles } from 'lucide-react';
+import { HeartHandshake, PartyPopper, Music, Trophy, Sparkles, GraduationCap } from 'lucide-react';
 import { PROJECT_CATEGORIES, PROJECTS_DATA } from '../data/siteData';
 import { SectionHeader, SECTION_BG, BRAND_CARD, BADGE_SAND } from './SectionHeader';
 
 const CATEGORY_ICONS = {
   social: HeartHandshake,
+  education: GraduationCap,
   meetings: PartyPopper,
   culture: Music,
   sport: Trophy,
@@ -17,14 +18,7 @@ function ProjectCard({ project, lang }) {
   const FallbackIcon = CATEGORY_ICONS[project.category] || Sparkles;
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 0.94 }}
-      transition={{ duration: 0.28 }}
-      className={`${BRAND_CARD} overflow-hidden group flex flex-col`}
-    >
+    <div className={`${BRAND_CARD} overflow-hidden group flex flex-col`}>
       <div className="relative aspect-[4/3] overflow-hidden bg-[#F4F9FD]">
         {showImage ? (
           <img
@@ -33,6 +27,7 @@ function ProjectCard({ project, lang }) {
             loading="lazy"
             onError={() => setImgFailed(true)}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            style={project.imagePosition ? { objectPosition: project.imagePosition } : undefined}
           />
         ) : (
           <div
@@ -61,7 +56,7 @@ function ProjectCard({ project, lang }) {
         </h3>
         <span className="w-2 h-2 rounded-full bg-brand-sand group-hover:bg-brand-azure group-hover:shadow-[0_0_10px_rgba(30,96,145,0.5)] transition-all shrink-0" />
       </div>
-    </motion.div>
+    </div>
   );
 }
 
@@ -90,6 +85,7 @@ export function ProjectsGallery({ lang }) {
               <button
                 key={cat.id}
                 type="button"
+                aria-pressed={isActive}
                 onClick={() => setActiveCategory(cat.id)}
                 className={`relative px-4 sm:px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                   isActive
@@ -110,17 +106,27 @@ export function ProjectsGallery({ lang }) {
           })}
         </div>
 
-        {/* Projects Grid */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
-        >
-          <AnimatePresence mode="popLayout">
+        {/* Projects Grid: при смене фильтра сетка целиком плавно сменяется
+            (mode="wait"), поэтому карточки не накладываются друг на друга. */}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeCategory}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22 }}
+            className="flex flex-wrap justify-center gap-5"
+          >
             {filteredProjects.map((project) => (
-              <ProjectCard key={project.id} project={project} lang={lang} />
+              <div
+                key={project.id}
+                className="w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] xl:w-[calc(25%-0.9375rem)]"
+              >
+                <ProjectCard project={project} lang={lang} />
+              </div>
             ))}
-          </AnimatePresence>
-        </motion.div>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </section>
   );

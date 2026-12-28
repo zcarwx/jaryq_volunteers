@@ -13,7 +13,7 @@ import {
   Rocket,
   PartyPopper,
 } from 'lucide-react';
-import { DIRECTIONS_DATA, BENEFITS_DATA } from '../data/siteData';
+import { DIRECTIONS_DATA, BENEFITS_DATA, UI_TEXT } from '../data/siteData';
 import { SectionHeader, SkyBackdrop, SECTION_BG, BRAND_CARD, BADGE_SAND } from './SectionHeader';
 
 const ICON_MAP = {
@@ -50,12 +50,10 @@ export function DirectionsAndBenefits({ lang }) {
             subtitle={DIRECTIONS_DATA.subtitle[lang]}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {/* Flex-сетка: неполный последний ряд всегда центрируется (7 карточек в 2 или 3 колонки). */}
+          <div className="flex flex-wrap justify-center gap-6">
             {DIRECTIONS_DATA.items.map((item, idx) => {
               const Icon = ICON_MAP[item.icon] || Sparkles;
-              // Непарная последняя карточка (7 направлений) — по центру сетки.
-              const isLoneLast =
-                idx === DIRECTIONS_DATA.items.length - 1 && DIRECTIONS_DATA.items.length % 3 === 1;
               return (
                 <motion.div
                   key={item.id}
@@ -64,9 +62,7 @@ export function DirectionsAndBenefits({ lang }) {
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.45, delay: idx * 0.06 }}
                   whileHover={{ y: -4 }}
-                  className={`${BRAND_CARD} p-6 sm:p-8 flex flex-col group ${
-                    isLoneLast ? 'sm:col-span-2 lg:col-span-1 lg:col-start-2' : ''
-                  }`}
+                  className={`${BRAND_CARD} p-6 sm:p-8 flex flex-col group w-full sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]`}
                 >
                   <div className="w-13 h-13 rounded-2xl bg-[#F4F9FD] border border-brand-azure/20 flex items-center justify-center text-brand-azure mb-6 group-hover:scale-105 group-hover:bg-brand-azure group-hover:text-white group-hover:border-transparent group-hover:shadow-lg group-hover:shadow-brand-ink/20 transition-all">
                     <Icon className="w-6 h-6" />
@@ -84,7 +80,7 @@ export function DirectionsAndBenefits({ lang }) {
         </div>
       </section>
 
-      {/* 5. Что вы получите? — Soft Sky section */}
+      {/* 5. Что ты получишь? — Soft Sky section */}
       <section className={`relative py-20 sm:py-28 ${SECTION_BG.sky}`}>
         <SkyBackdrop />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -112,7 +108,7 @@ export function DirectionsAndBenefits({ lang }) {
                       <div className={`${BADGE_SAND} px-3 py-1.5`}>
                         <Icon className="w-4 h-4 text-brand-azure" />
                         <span className="text-xs tracking-wider uppercase">
-                          Бонус {benefit.badge}
+                          {UI_TEXT.bonus[lang]} {benefit.badge}
                         </span>
                       </div>
                     </div>

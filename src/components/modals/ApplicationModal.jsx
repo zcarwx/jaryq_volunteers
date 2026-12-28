@@ -1,362 +1,258 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, CheckCircle2, AlertTriangle, Loader2, ExternalLink } from 'lucide-react';
-import { FORM_OPTIONS, GOOGLE_FORM_CONFIG, MODAL_TEXT } from '../../data/siteData';
+import { motion } from 'framer-motion';
+import { CheckCircle2, Info } from 'lucide-react';
+import { CONFIG, FORM_COMMON, FORM_OPTIONS, MODAL_TEXT } from '../../data/siteData';
+import {
+  ModalShell,
+  ModalHeader,
+  Field,
+  ConsentCheckbox,
+  SubmitButton,
+  GoogleFormLink,
+  DirectContacts,
+  BTN_BRAND,
+  submitToGoogleForm,
+  focusFirstError,
+  useFormIds,
+} from './formKit';
 
 // Номер WhatsApp: 10–15 цифр, допускается ведущий +, пробелы, дефисы и скобки.
 const PHONE_RE = /^\+?\d{10,15}$/;
+export const isValidPhone = (value) => PHONE_RE.test(value.trim().replace(/[\s()-]/g, ''));
 
-function isValidContact(value) {
-  return PHONE_RE.test(value.trim().replace(/[\s()-]/g, ''));
-}
+const EMPTY = { name: '', age: '', contact: '', about: '', consent: false };
 
-export function ApplicationModal({ isOpen, initialDirection, lang, onClose }) {
-  const [name, setName] = useState('');
-  const [age, setAge] = useState('');
+export function ApplicationModal({ isOpen, initialDirection, lang, onClose, onOpenPrivacy }) {
+  const [values, setValues] = useState(EMPTY);
   const [city, setCity] = useState(FORM_OPTIONS.cities[0].value);
   const [direction, setDirection] = useState(FORM_OPTIONS.directions[0].value);
-  const [contact, setContact] = useState('');
-  const [about, setAbout] = useState('');
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-
-  const isGoogleFormConfigured =
-    GOOGLE_FORM_CONFIG.formActionUrl &&
-    !GOOGLE_FORM_CONFIG.formActionUrl.includes('YOUR_FORM_ID');
+  const [status, setStatus] = useState('form'); // form | success | notConnected | error
+  const formRef = useRef(null);
+  const fid = useFormIds('volunteer');
+  const titleId = fid('title');
 
   useEffect(() => {
-    if (isOpen) {
-      setIsSuccess(false);
-      setErrors({});
-      if (initialDirection) {
-        setDirection(initialDirection);
-      }
+    if (!isOpen) return;
+    setStatus('form');
+    setErrors({});
+    if (initialDirection && FORM_OPTIONS.directions.some((d) => d.value === initialDirection)) {
+      setDirection(initialDirection);
     }
   }, [isOpen, initialDirection]);
 
-  // Escape закрывает так же, как крестик и клик по фону — со сбросом формы.
-  const resetAndCloseRef = useRef(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') resetAndCloseRef.current?.();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [isOpen]);
-
-  const validate = () => {
-    const nextErrors = {};
-    if (!name.trim()) {
-      nextErrors.name = MODAL_TEXT.errors.nameRequired[lang];
-    }
-
-    const numericAge = Number(age);
-    if (!age.trim()) {
-      nextErrors.age = MODAL_TEXT.errors.ageRequired[lang];
-    } else if (Number.isNaN(numericAge) || numericAge < 10 || numericAge > 99) {
-      nextErrors.age = MODAL_TEXT.errors.ageInvalid[lang];
-    } else if (numericAge < 14) {
-      nextErrors.age = MODAL_TEXT.errors.ageUnder14[lang];
-    }
-
-    if (!isValidContact(contact)) {
-      nextErrors.contact = MODAL_TEXT.errors.contactRequired[lang];
-    }
-
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+  const set = (key) => (value) => {
+    setValues((prev) => ({ ...prev, [key]: value }));
+    if (errors[key]) setErrors((prev) => ({ ...prev, [key]: '' }));
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!validate()) return;
+  const validate = () => {
+    const e = {};
+    const t = MODAL_TEXT.errors;
+    if (!values.name.trim()) e.name = t.nameRequired[lang];
 
+    const ageStr = values.age.trim();
+    const age = Number(ageStr);
+    if (!ageStr) e.age = t.ageRequired[lang];
+    else if (!Number.isInteger(age) || age < 1 || age > 99) e.age = t.ageInvalid[lang];
+    else if (age < CONFIG.MIN_AGE) e.age = t.ageUnderMin[lang];
+
+    if (!isValidPhone(values.contact)) e.contact = t.contactRequired[lang];
+    if (!values.consent) e.consent = FORM_COMMON.errors.consentRequired[lang];
+
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    if (!validate()) {
+      setTimeout(() => focusFirstError(formRef.current), 0);
+      return;
+    }
     setIsSubmitting(true);
-
-    const { entries, formActionUrl } = GOOGLE_FORM_CONFIG;
-    const params = new URLSearchParams();
-    params.append(entries.name, name.trim());
-    params.append(entries.age, age.trim());
-    params.append(entries.city, city);
-    params.append(entries.direction, direction);
-    params.append(entries.contact, contact.trim());
-    params.append(entries.about, about.trim());
-
     try {
-      if (isGoogleFormConfigured) {
-        await fetch(formActionUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: {
-            'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8',
-          },
-          body: params.toString(),
-        });
-      } else {
-        await new Promise((resolve) => setTimeout(resolve, 650));
-      }
-      setIsSuccess(true);
+      const sent = await submitToGoogleForm(CONFIG.VOLUNTEER_FORM.actionUrl, CONFIG.VOLUNTEER_FORM.entries, {
+        name: values.name.trim(),
+        age: values.age.trim(),
+        city,
+        direction,
+        contact: values.contact.trim(),
+        about: values.about.trim(),
+        consent: 'Да',
+      });
+      setStatus(sent ? 'success' : 'notConnected');
     } catch {
-      setIsSuccess(true);
+      setStatus('error');
     } finally {
       setIsSubmitting(false);
     }
   };
 
   const resetAndClose = () => {
-    setName('');
-    setAge('');
-    setContact('');
-    setAbout('');
+    if (status === 'success') setValues(EMPTY);
     setErrors({});
-    setIsSuccess(false);
+    setStatus('form');
     onClose();
   };
-  resetAndCloseRef.current = resetAndClose;
+
+  const whatsappText = `${MODAL_TEXT.whatsappMessage[lang]}\n${values.name} · ${values.age} · ${direction}`;
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={resetAndClose}
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-sm"
+    <ModalShell isOpen={isOpen} onClose={resetAndClose} titleId={titleId} lang={lang}>
+      <div className="p-6 sm:p-8">
+        <ModalHeader titleId={titleId} title={MODAL_TEXT.title[lang]} subtitle={MODAL_TEXT.subtitle[lang]} />
+
+        {status === 'success' && (
+          <ResultScreen
+            icon={<CheckCircle2 className="w-8 h-8" />}
+            title={MODAL_TEXT.successTitle[lang]}
+            desc={MODAL_TEXT.successDesc[lang]}
+            lang={lang}
+            onClose={resetAndClose}
           />
+        )}
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.24 }}
-            className="relative z-10 w-full max-w-xl rounded-3xl bg-white border border-sky-100 shadow-2xl shadow-sky-900/15 overflow-hidden my-auto max-h-[92vh] overflow-y-auto"
+        {(status === 'notConnected' || status === 'error') && (
+          <ResultScreen
+            icon={<Info className="w-8 h-8" />}
+            title={status === 'error' ? FORM_COMMON.sendError[lang] : FORM_COMMON.notConnectedTitle[lang]}
+            desc={status === 'error' ? '' : FORM_COMMON.notConnectedDesc[lang]}
+            lang={lang}
+            onClose={resetAndClose}
           >
-            <div className="p-6 sm:p-8">
-              {/* Header */}
-              <div className="flex items-start justify-between gap-4 mb-6">
-                <div>
-                  <h3 className="font-display text-2xl font-extrabold text-slate-900">
-                    {MODAL_TEXT.title[lang]}
-                  </h3>
-                  <p className="mt-1 text-sm text-slate-600">{MODAL_TEXT.subtitle[lang]}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={resetAndClose}
-                  className="p-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
-                  aria-label="Close modal"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
+            <DirectContacts lang={lang} whatsappText={whatsappText} />
+            <GoogleFormLink url={CONFIG.GOOGLE_FORM_URL} lang={lang} />
+          </ResultScreen>
+        )}
 
-              {isSuccess ? (
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="py-6 text-center"
-                >
-                  <div className="w-16 h-16 rounded-full bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 mx-auto mb-5 shadow-md shadow-sky-500/15">
-                    <CheckCircle2 className="w-8 h-8" />
-                  </div>
-                  <h4 className="font-display text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
-                    {MODAL_TEXT.successTitle[lang]}
-                  </h4>
-                  <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">
-                    {MODAL_TEXT.successDesc[lang]}
-                  </p>
-
-                  {!isGoogleFormConfigured && (
-                    <div className="mb-6 p-4 rounded-2xl bg-sky-50 border border-sky-200 text-xs sm:text-sm text-sky-800">
-                      <p className="mb-2">{MODAL_TEXT.fallbackNotice[lang]}</p>
-                      <a
-                        href={GOOGLE_FORM_CONFIG.fallbackFormUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 font-bold text-sky-600 underline underline-offset-4 hover:text-blue-700"
-                      >
-                        <span>{MODAL_TEXT.fallbackLink[lang]}</span>
-                      </a>
-                    </div>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={resetAndClose}
-                    className="px-7 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-bold text-sm shadow-lg shadow-sky-500/25 cursor-pointer"
-                  >
-                    {MODAL_TEXT.closeButton[lang]}
-                  </button>
-                </motion.div>
-              ) : (
-                <form onSubmit={handleSubmit} noValidate className="space-y-4">
-                  {/* Name */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                      {MODAL_TEXT.fields.name.label[lang]} *
-                    </label>
-                    <input
-                      type="text"
-                      value={name}
-                      onChange={(e) => {
-                        setName(e.target.value);
-                        if (errors.name) setErrors((prev) => ({ ...prev, name: '' }));
-                      }}
-                      placeholder={MODAL_TEXT.fields.name.placeholder[lang]}
-                      className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors"
-                    />
-                    {errors.name && (
-                      <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.name}</p>
-                    )}
-                  </div>
-
-                  {/* Age & City */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                        {MODAL_TEXT.fields.age.label[lang]} *
-                      </label>
-                      <input
-                        type="number"
-                        min="14"
-                        max="99"
-                        value={age}
-                        onChange={(e) => {
-                          setAge(e.target.value);
-                          if (errors.age) setErrors((prev) => ({ ...prev, age: '' }));
-                        }}
-                        placeholder={MODAL_TEXT.fields.age.placeholder[lang]}
-                        className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                        {MODAL_TEXT.fields.city.label[lang]} *
-                      </label>
-                      <select
-                        value={city}
-                        onChange={(e) => setCity(e.target.value)}
-                        className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 transition-colors"
-                      >
-                        {FORM_OPTIONS.cities.map((c) => (
-                          <option key={c.value} value={c.value}>
-                            {c.label[lang]}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {errors.age && (
-                    <div className="flex items-start gap-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-900 text-xs leading-relaxed">
-                      <AlertTriangle className="w-4 h-4 text-sky-600 shrink-0 mt-0.5" />
-                      <span>{errors.age}</span>
-                    </div>
-                  )}
-
-                  {/* Direction */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                      {MODAL_TEXT.fields.direction.label[lang]} *
-                    </label>
-                    <select
-                      value={direction}
-                      onChange={(e) => setDirection(e.target.value)}
-                      className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 transition-colors"
-                    >
-                      {FORM_OPTIONS.directions.map((dir) => (
-                        <option key={dir.value} value={dir.value}>
-                          {dir.label[lang]}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  {/* Contact */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                      {MODAL_TEXT.fields.contact.label[lang]} *
-                    </label>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      autoComplete="tel"
-                      value={contact}
-                      onChange={(e) => {
-                        setContact(e.target.value);
-                        if (errors.contact) setErrors((prev) => ({ ...prev, contact: '' }));
-                      }}
-                      placeholder={MODAL_TEXT.fields.contact.placeholder[lang]}
-                      className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors"
-                    />
-                    {errors.contact && (
-                      <p className="mt-1.5 text-xs text-rose-600 font-medium">{errors.contact}</p>
-                    )}
-                  </div>
-
-                  {/* About */}
-                  <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
-                      {MODAL_TEXT.fields.about.label[lang]}
-                    </label>
-                    <textarea
-                      rows="3"
-                      value={about}
-                      onChange={(e) => setAbout(e.target.value)}
-                      placeholder={MODAL_TEXT.fields.about.placeholder[lang]}
-                      className="w-full px-4 py-3 rounded-xl bg-sky-50/50 border border-sky-200 focus:border-sky-500 focus:bg-white focus:outline-none text-sm text-slate-900 placeholder:text-slate-400 transition-colors resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 text-white font-extrabold text-sm shadow-lg shadow-sky-500/25 hover:shadow-sky-500/40 disabled:opacity-70 transition-all cursor-pointer"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{MODAL_TEXT.submitting[lang]}</span>
-                      </>
-                    ) : (
-                      <span>{MODAL_TEXT.submit[lang]}</span>
-                    )}
-                  </button>
-
-                  {!isGoogleFormConfigured && (
-                    <div className="pt-2 text-center">
-                      <a
-                        href={GOOGLE_FORM_CONFIG.fallbackFormUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-sky-600 transition-colors"
-                      >
-                        <span>{MODAL_TEXT.fallbackLink[lang]}</span>
-                        <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  )}
-                </form>
+        {status === 'form' && (
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+            <Field id={fid('name')} label={MODAL_TEXT.fields.name.label[lang]} required error={errors.name} lang={lang}>
+              {(p) => (
+                <input
+                  {...p}
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  value={values.name}
+                  onChange={(e) => set('name')(e.target.value)}
+                  placeholder={MODAL_TEXT.fields.name.placeholder[lang]}
+                />
               )}
+            </Field>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Field id={fid('age')} label={MODAL_TEXT.fields.age.label[lang]} required error={errors.age} lang={lang}>
+                {(p) => (
+                  <input
+                    {...p}
+                    name="age"
+                    type="number"
+                    inputMode="numeric"
+                    min={CONFIG.MIN_AGE}
+                    max="99"
+                    step="1"
+                    value={values.age}
+                    onChange={(e) => set('age')(e.target.value)}
+                    placeholder={MODAL_TEXT.fields.age.placeholder[lang]}
+                  />
+                )}
+              </Field>
+
+              <Field id={fid('city')} label={MODAL_TEXT.fields.city.label[lang]} required lang={lang}>
+                {(p) => (
+                  <select
+                    {...p}
+                    name="city"
+                    autoComplete="address-level2"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                  >
+                    {FORM_OPTIONS.cities.map((c) => (
+                      <option key={c.value} value={c.value}>
+                        {c.label[lang]}
+                      </option>
+                    ))}
+                  </select>
+                )}
+              </Field>
             </div>
-          </motion.div>
-        </div>
-      )}
-    </AnimatePresence>
+
+            <Field id={fid('direction')} label={MODAL_TEXT.fields.direction.label[lang]} required lang={lang}>
+              {(p) => (
+                <select {...p} name="direction" value={direction} onChange={(e) => setDirection(e.target.value)}>
+                  {FORM_OPTIONS.directions.map((dir) => (
+                    <option key={dir.value} value={dir.value}>
+                      {dir.label[lang]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+
+            <Field id={fid('contact')} label={MODAL_TEXT.fields.contact.label[lang]} required error={errors.contact} lang={lang}>
+              {(p) => (
+                <input
+                  {...p}
+                  name="whatsapp"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  value={values.contact}
+                  onChange={(e) => set('contact')(e.target.value)}
+                  placeholder={MODAL_TEXT.fields.contact.placeholder[lang]}
+                />
+              )}
+            </Field>
+
+            <Field id={fid('about')} label={MODAL_TEXT.fields.about.label[lang]} lang={lang}>
+              {(p) => (
+                <textarea
+                  {...p}
+                  name="about"
+                  rows="3"
+                  maxLength={1000}
+                  value={values.about}
+                  onChange={(e) => set('about')(e.target.value)}
+                  placeholder={MODAL_TEXT.fields.about.placeholder[lang]}
+                  className={`${p.className} resize-none`}
+                />
+              )}
+            </Field>
+
+            <ConsentCheckbox
+              id={fid('consent')}
+              checked={values.consent}
+              onChange={set('consent')}
+              error={errors.consent}
+              lang={lang}
+              onOpenPrivacy={onOpenPrivacy}
+              showMinorNote
+            />
+
+            <SubmitButton isSubmitting={isSubmitting} label={MODAL_TEXT.submit[lang]} lang={lang} />
+            <GoogleFormLink url={CONFIG.GOOGLE_FORM_URL} lang={lang} />
+          </form>
+        )}
+      </div>
+    </ModalShell>
+  );
+}
+
+export function ResultScreen({ icon, title, desc, lang, onClose, children }) {
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="py-4 text-center" role="status">
+      <div className="w-16 h-16 rounded-full bg-brand-sand/50 border border-brand-gold flex items-center justify-center text-brand-azure mx-auto mb-5">
+        {icon}
+      </div>
+      <h3 className="font-display text-xl sm:text-2xl font-extrabold text-brand-ink mb-2">{title}</h3>
+      {desc && <p className="text-sm sm:text-base text-slate-600 leading-relaxed mb-6">{desc}</p>}
+      {children && <div className="mb-6 space-y-3">{children}</div>}
+      <button type="button" onClick={onClose} className={`${BTN_BRAND} !w-auto px-7`}>
+        {FORM_COMMON.closeButton[lang]}
+      </button>
+    </motion.div>
   );
 }

@@ -10,22 +10,37 @@ import { BranchesAndTeam } from './components/BranchesAndTeam';
 import { DepartmentsAndSocials } from './components/DepartmentsAndSocials';
 import { FaqSection } from './components/FaqSection';
 import { CtaAndContacts } from './components/CtaAndContacts';
-import { ApplicationModal, DepartmentModal } from './components/Modals';
+import { ApplicationModal, DepartmentModal, PartnerModal, PrivacyModal } from './components/Modals';
+import { SEO_DATA } from './data/siteData';
+
+function setMeta(selector, content) {
+  const el = document.head.querySelector(selector);
+  if (el) el.setAttribute('content', content);
+}
 
 export default function App() {
   const [lang, setLang] = useState('ru');
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [openModal, setOpenModal] = useState(null); // null | 'volunteer' | 'partner'
   const [modalDirection, setModalDirection] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState(null);
+  const [isPrivacyOpen, setIsPrivacyOpen] = useState(false);
 
+  // Язык документа и SEO-теги — синхронно с переключателем RU / ҚАЗ.
   useEffect(() => {
     document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru';
+    document.title = SEO_DATA.title[lang];
+    setMeta('meta[name="description"]', SEO_DATA.description[lang]);
+    setMeta('meta[property="og:title"]', SEO_DATA.title[lang]);
+    setMeta('meta[property="og:description"]', SEO_DATA.description[lang]);
+    setMeta('meta[property="og:locale"]', SEO_DATA.ogLocale[lang]);
   }, [lang]);
 
   const handleOpenModal = (direction = '') => {
     setModalDirection(direction);
-    setIsModalOpen(true);
+    setOpenModal('volunteer');
   };
+  const openPartner = () => setOpenModal('partner');
+  const openPrivacy = () => setIsPrivacyOpen(true);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -39,12 +54,14 @@ export default function App() {
           <DirectionsAndBenefits lang={lang} />
           <ProjectsGallery lang={lang} />
           <BranchesAndTeam lang={lang} />
-          <DepartmentsAndSocials
-            lang={lang}
-            onSelectDepartment={setSelectedDepartment}
-          />
+          <DepartmentsAndSocials lang={lang} onSelectDepartment={setSelectedDepartment} />
           <FaqSection lang={lang} />
-          <CtaAndContacts lang={lang} onOpenModal={handleOpenModal} />
+          <CtaAndContacts
+            lang={lang}
+            onOpenModal={handleOpenModal}
+            onOpenPartner={openPartner}
+            onOpenPrivacy={openPrivacy}
+          />
         </main>
 
         <DepartmentModal
@@ -55,11 +72,21 @@ export default function App() {
         />
 
         <ApplicationModal
-          isOpen={isModalOpen}
+          isOpen={openModal === 'volunteer'}
           initialDirection={modalDirection}
           lang={lang}
-          onClose={() => setIsModalOpen(false)}
+          onClose={() => setOpenModal(null)}
+          onOpenPrivacy={openPrivacy}
         />
+
+        <PartnerModal
+          isOpen={openModal === 'partner'}
+          lang={lang}
+          onClose={() => setOpenModal(null)}
+          onOpenPrivacy={openPrivacy}
+        />
+
+        <PrivacyModal isOpen={isPrivacyOpen} lang={lang} onClose={() => setIsPrivacyOpen(false)} />
       </div>
     </MotionConfig>
   );
