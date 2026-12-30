@@ -3,6 +3,8 @@
  */
 
 import { BRAND_ASSETS } from './commonData';
+import { CONFIG } from './siteConfig';
+import { TELEGRAM_BOT_USERNAME, TELEGRAM_CHANNEL_URL, getBotDeepLink } from '../lib/supabase';
 
 export const DEPARTMENTS_DATA = {
   eyebrow: { ru: 'Структура', kz: 'Құрылым' },
@@ -19,7 +21,7 @@ export const DEPARTMENTS_DATA = {
       id: 'partnership',
       directionValue: 'Отдел партнёрства',
       icon: 'Handshake',
-      image: `${import.meta.env.BASE_URL}images/coorp-dep.png`,
+      image: `${import.meta.env.BASE_URL}images/corp-dep.png`,
       // TODO: ссылка на Instagram отдела (оставьте '' — кнопка не покажется)
       instagram: '',
       title: { ru: 'Отдел партнёрства', kz: 'Серіктестік бөлімі' },
@@ -48,18 +50,19 @@ export const DEPARTMENTS_DATA = {
     },
     {
       id: 'documentation',
-      directionValue: 'Отдел документации и модераторства',
+      directionValue: 'Отдел документации и модерации',
       icon: 'FileText',
+      // TODO: логотип отдела (квадрат ≥1000×1000, PNG на прозрачном/белом фоне) → public/images/docs-dep.png
       image: '',
       // TODO: ссылка на Instagram отдела (оставьте '' — кнопка не покажется)
       instagram: '',
-      title: { ru: 'Отдел документации и модераторства', kz: 'Құжаттама және модерация бөлімі' },
+      title: { ru: 'Отдел документации и модерации', kz: 'Құжаттама және модерация бөлімі' },
       shortDesc: {
         ru: 'Документы, списки волонтёров, порядок в чатах и соблюдение правил сообщества.',
         kz: 'Құжаттар, еріктілер тізімі, чаттардағы тәртіп және қауымдастық ережелерінің сақталуы.',
       },
       fullDesc: {
-        ru: 'Отдел документации и модераторства держит в порядке внутреннюю кухню ZHARYQ: оформляет документы и благодарственные письма, ведёт списки участников и модерирует рабочие чаты, чтобы каждое мероприятие проходило чётко и по правилам.',
+        ru: 'Отдел документации и модерации держит в порядке внутреннюю кухню ZHARYQ: оформляет документы и благодарственные письма, ведёт списки участников и модерирует рабочие чаты, чтобы каждое мероприятие проходило чётко и по правилам.',
         kz: 'Құжаттама және модерация бөлімі ZHARYQ-тың ішкі жұмысын ретке келтіреді: құжаттар мен алғыс хаттарды рәсімдейді, қатысушылар тізімін жүргізеді және жұмыс чаттарын модерациялайды, сонда әр шара нақты әрі ереже бойынша өтеді.',
       },
       tasks: {
@@ -88,7 +91,7 @@ export const DEPARTMENTS_DATA = {
         kz: 'Контент-стратегия, фото және бейнетүсірілім, Reels монтаждау және әлеуметтік желілерді жүргізу.',
       },
       fullDesc: {
-        ru: 'SMM и Медиа-отдел — голос и визуальный стиль ZHARYQ. Мы снимаем репортажи с главных площадок страны, создаём трендовые Reels, пишем тексты на русском и казахском и показываем жизнь комьюнити изнутри.',
+        ru: 'SMM и Медиа-отдел — голос и визуальный стиль ZHARYQ. Мы снимаем репортажи с главных площадок страны, создаём трендовые Reels, пишем тексты на русском и казахском и показываем жизнь сообщества изнутри.',
         kz: 'SMM және Медиа бөлімі — ZHARYQ-тың үні мен визуалды стилі. Елдің басты алаңдарынан репортаж түсіріп, трендтегі Reels жасаймыз, қазақ және орыс тілдерінде контент жүргіземіз.',
       },
       tasks: {
@@ -110,49 +113,69 @@ export const DEPARTMENTS_DATA = {
 };
 
 export const SOCIALS_DATA = {
-  eyebrow: { ru: 'Мы в Instagram', kz: 'Біз Instagram-да' },
-  title: { ru: 'Наши соцсети', kz: 'Біздің әлеуметтік желілер' },
+  eyebrow: { ru: 'Мы в соцсетях', kz: 'Біз әлеуметтік желілерде' },
+  /** Заголовок зависит от числа заполненных соцсетей в CONFIG.SOCIALS. */
+  titleSingle: { ru: 'Наш Instagram', kz: 'Біздің Instagram' },
+  titleMany: { ru: 'Наши соцсети', kz: 'Біздің әлеуметтік желілер' },
   subtitle: {
-    ru: 'Следи за анонсами ближайших ивентов, открытыми наборами и бэкстейджами в реальном времени.',
-    kz: 'Алдағы ивенттер анонстарын, ашық іріктеулер мен сахна сыртындағы сәттерді тікелей бақыла.',
+    ru: 'Следи за анонсами ближайших мероприятий, открытыми наборами и закулисьем в реальном времени.',
+    kz: 'Алдағы іс-шаралар анонстарын, ашық іріктеулер мен сахна сыртындағы сәттерді тікелей бақыла.',
   },
   subscribeText: { ru: 'Подписаться', kz: 'Жазылу' },
+  openText: { ru: 'Открыть', kz: 'Ашу' },
   postsLabel: { ru: 'публикаций', kz: 'жарияланым' },
   followersLabel: { ru: 'подписчиков', kz: 'жазылушы' },
-  /**
-   * Карточка показывается, только если заполнен `url`.
-   * TODO: подставить актуальные ник и ссылку Алматы, ник и ссылку Астаны.
-   */
-  profiles: [
+  instagram: {
+    id: 'instagram',
+    city: { ru: 'Алматы', kz: 'Алматы' },
+    handle: CONFIG.SOCIALS.instagramHandle,
+    name: { ru: 'ZHARYQ | Волонтёры Алматы', kz: 'ZHARYQ | Алматы еріктілері' },
+    logo: BRAND_ASSETS.logo,
+    verified: CONFIG.INSTAGRAM_VERIFIED,
+    bio: {
+      ru: `Главный штаб · Концерты, спорт, городские фестивали и социальные проекты · ${CONFIG.MIN_AGE}+`,
+      kz: `Бас штаб · Концерттер, спорт, қалалық фестивальдер және әлеуметтік жобалар · ${CONFIG.MIN_AGE}+`,
+    },
+    posts: CONFIG.INSTAGRAM_STATS.posts,
+    followers: CONFIG.INSTAGRAM_STATS.followers,
+    url: CONFIG.SOCIALS.instagram,
+  },
+  /** Telegram — карточка видна, только когда ссылка задана в .env (см. .env.example). */
+  telegram: [
     {
-      id: 'almaty-ig',
-      city: { ru: 'Алматы', kz: 'Алматы' },
-      handle: '@zharyq_volunteers',
-      name: 'ZHARYQ | Волонтёры Алматы',
-      logo: BRAND_ASSETS.logo,
-      bio: {
-        ru: 'Главный штаб · Концерты, спорт, городские фестивали и социальные проекты · 14+',
-        kz: 'Бас штаб · Концерттер, спорт, қалалық фестивальдер және әлеуметтік жобалар · 14+',
+      id: 'channel',
+      title: { ru: 'Telegram-канал', kz: 'Telegram-арна' },
+      desc: {
+        ru: 'Новости, анонсы и открытые наборы — первыми.',
+        kz: 'Жаңалықтар, анонстар және ашық іріктеулер — бірінші болып.',
       },
-      posts: '148',
-      followers: '6.4K',
-      url: 'https://www.instagram.com/zharyq_volunteers/',
-      badgeColor: 'from-sky-400 via-blue-500 to-cyan-400',
+      button: { ru: 'Подписаться', kz: 'Жазылу' },
+      url: TELEGRAM_CHANNEL_URL || CONFIG.SOCIALS.telegram,
     },
     {
-      id: 'astana-ig',
-      city: { ru: 'Астана', kz: 'Астана' },
-      handle: '',
-      name: 'ZHARYQ | Волонтёры Астаны',
-      logo: BRAND_ASSETS.astanaLogo,
-      bio: {
-        ru: 'Столичный филиал · Форумы, арены, социальные проекты и молодёжное комьюнити',
-        kz: 'Елордалық филиал · Форумдар, ареналар, әлеуметтік жобалар және жастар ортасы',
+      id: 'bot',
+      title: { ru: 'Telegram-бот', kz: 'Telegram-бот' },
+      handle: TELEGRAM_BOT_USERNAME && `@${TELEGRAM_BOT_USERNAME}`,
+      desc: {
+        ru: 'Запись на мероприятия и привязка твоей анкеты.',
+        kz: 'Іс-шараларға жазылу және анкетаңды байланыстыру.',
       },
-      posts: '',
-      followers: '',
-      url: '',
-      badgeColor: 'from-sky-500 to-blue-600',
+      button: { ru: 'Открыть бота', kz: 'Ботты ашу' },
+      url: getBotDeepLink(),
     },
   ],
+  /** Дополнительные каналы — показываются, только когда в CONFIG.SOCIALS задан url. */
+  extra: [
+    { id: 'tiktok', name: 'TikTok', url: CONFIG.SOCIALS.tiktok },
+  ],
 };
+
+/**
+ * Компактный формат числа: RU «6,4 тыс.», KZ «6,4 мың»; до 1000 — как есть.
+ */
+export function formatCompact(n, lang) {
+  if (!n) return '';
+  if (n < 1000) return String(n);
+  const value = (Math.round((n / 1000) * 10) / 10).toString().replace('.', ',');
+  return `${value} ${lang === 'kz' ? 'мың' : 'тыс.'}`;
+}

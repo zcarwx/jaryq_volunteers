@@ -15,14 +15,24 @@ function TeamCard({ team, lang, idx }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.4, delay: (idx % 4) * 0.05 }}
-      className={`${BRAND_CARD} p-5 sm:p-6 flex flex-col group w-[82%] shrink-0 snap-start sm:w-auto`}
+      className={`${BRAND_CARD} p-5 sm:p-6 flex flex-col group w-[82%] shrink-0 snap-start sm:w-[calc(50%-0.625rem)] lg:w-[calc(33.333%-0.834rem)] xl:w-[calc(25%-0.9375rem)]`}
     >
       <div className="flex items-center gap-4 mb-4">
-        <div className="w-16 h-16 rounded-2xl overflow-hidden bg-[#F4F9FD] border border-brand-azure/15 shadow-sm shrink-0">
+        <div
+          className={`w-16 h-16 rounded-2xl overflow-hidden shadow-sm shrink-0 ${
+            team.logoFrame === 'contrast'
+              ? 'bg-brand-ink/90 p-0.5 ring-2 ring-brand-ink/60'
+              : team.logoFit === 'contain'
+                ? 'bg-white border border-brand-azure/15 p-1'
+                : 'bg-[#F4F9FD] border border-brand-azure/15'
+          }`}
+        >
           <BrandLogo
             src={team.logo}
             alt={team.name}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className={`w-full h-full ${
+              team.logoFit === 'contain' ? 'object-contain' : 'object-cover rounded-[14px]'
+            } transition-transform duration-500 group-hover:scale-105`}
             fallback={
               <div className="w-full h-full flex items-center justify-center text-brand-azure">
                 <Sparkles className="w-6 h-6" />
@@ -103,8 +113,9 @@ export function TeamsAndManagement({ lang }) {
             subtitle={TEAMS_DATA.subtitle[lang]}
           />
 
-          {/* Мобильные: горизонтальная лента со свайпом; от sm — сетка */}
-          <div className="-mx-4 px-4 pb-3 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 sm:gap-5 items-start">
+          {/* Мобильные: горизонтальная лента со свайпом; от sm — flex-сетка с
+              центрированием неполного последнего ряда (13 команд). */}
+          <div className="-mx-4 px-4 pb-3 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:flex-wrap sm:justify-center sm:gap-5 items-start">
             {TEAMS_DATA.items.map((team, idx) => (
               <TeamCard key={team.id} team={team} lang={lang} idx={idx} />
             ))}

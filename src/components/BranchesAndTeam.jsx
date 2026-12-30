@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { MapPin, Instagram, ArrowUpRight, Star, Sparkles } from 'lucide-react';
+import { MapPin, Instagram, ArrowUpRight, Star, Sparkles, Clock } from 'lucide-react';
 import { BRANCHES_DATA, VOLUNTEERS_DATA, getTeamById } from '../data/siteData';
 import { BrandLogo } from './BrandLogo';
 import {
@@ -14,7 +14,7 @@ import {
   BTN_SECONDARY,
 } from './SectionHeader';
 
-function VolunteerCard({ volunteer, badgeText, lang, idx }) {
+function VolunteerCard({ volunteer, badgeText, hoursLabel, lang, idx }) {
   const [imgFailed, setImgFailed] = useState(false);
   const showImage = Boolean(volunteer.image) && !imgFailed;
   const team = getTeamById(volunteer.team);
@@ -33,7 +33,7 @@ function VolunteerCard({ volunteer, badgeText, lang, idx }) {
       viewport={{ once: true, amount: 0.2 }}
       transition={{ duration: 0.45, delay: idx * 0.07 }}
       whileHover={{ y: -5 }}
-      className={`${BRAND_CARD} overflow-hidden flex flex-col group`}
+      className={`${BRAND_CARD} overflow-hidden flex flex-col group w-full sm:w-[calc(50%-0.625rem)] lg:w-[calc(20%-1rem)]`}
     >
       {/* Portrait Frame */}
       <div className="relative aspect-[4/5] overflow-hidden bg-[#F4F9FD]">
@@ -43,7 +43,8 @@ function VolunteerCard({ volunteer, badgeText, lang, idx }) {
             alt={volunteer.name}
             loading="lazy"
             onError={() => setImgFailed(true)}
-            className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            style={{ objectPosition: 'top center' }}
           />
         ) : (
           <div className="w-full h-full bg-gradient-to-br from-[#6BAEE0]/30 via-[#F4F9FD] to-white flex flex-col items-center justify-center">
@@ -57,8 +58,8 @@ function VolunteerCard({ volunteer, badgeText, lang, idx }) {
 
         {/* Azure Badge */}
         <div className={`${BADGE_SAND} absolute top-3 left-3 px-2.5 py-1 text-[11px] font-extrabold shadow-md`}>
-          <Star className="w-3 h-3 text-brand-azure fill-brand-azure" />
-          <span>{badgeText.replace('★ ', '')}</span>
+          <Star className="w-3 h-3 text-brand-azure fill-brand-azure" aria-hidden="true" />
+          <span>{badgeText}</span>
         </div>
       </div>
 
@@ -83,8 +84,14 @@ function VolunteerCard({ volunteer, badgeText, lang, idx }) {
           <h3 className="font-display text-lg font-bold text-brand-ink leading-snug">
             {volunteer.name}
           </h3>
+          {volunteer.hours ? (
+            <p className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-brand-sand/40 text-xs font-bold text-brand-ink">
+              <Clock className="w-3.5 h-3.5 text-brand-azure" aria-hidden="true" />
+              <span className="tabular-nums">{volunteer.hours}</span> {hoursLabel}
+            </p>
+          ) : null}
           <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-            “{volunteer.quote[lang]}”
+            {volunteer.achievement[lang]}
           </p>
         </div>
       </div>
@@ -181,7 +188,7 @@ export function BranchesAndTeam({ lang }) {
         </div>
       </section>
 
-      {/* 8. Волонтёры года (Зал славы) — White section */}
+      {/* 8. Волонтёры месяца (Зал славы) — White section */}
       <section id="team" className={`relative py-20 sm:py-28 scroll-mt-20 ${SECTION_BG.white}`}>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeader
@@ -190,12 +197,13 @@ export function BranchesAndTeam({ lang }) {
             subtitle={VOLUNTEERS_DATA.subtitle[lang]}
           />
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5">
+          <div className="flex flex-wrap justify-center gap-5">
             {VOLUNTEERS_DATA.items.map((volunteer, idx) => (
               <VolunteerCard
                 key={volunteer.id}
                 volunteer={volunteer}
                 badgeText={VOLUNTEERS_DATA.badgeText[lang]}
+                hoursLabel={VOLUNTEERS_DATA.hoursLabel[lang]}
                 lang={lang}
                 idx={idx}
               />

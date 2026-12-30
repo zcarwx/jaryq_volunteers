@@ -1,10 +1,8 @@
 import { motion } from 'framer-motion';
 import { Building2, Sparkles, ArrowRight, ChevronDown, Sun } from 'lucide-react';
-import { HERO_DATA, BRAND_ASSETS } from '../data/siteData';
+import { HERO_DATA, BRAND, BRAND_ASSETS } from '../data/siteData';
 import { BrandOrnaments } from './BrandOrnaments';
 import { BrandLogo } from './BrandLogo';
-
-const BRAND_SLOGAN = 'ЖАРЫҚПЕН БИІККЕ, ЖЕҢІСКЕ БІРГЕ';
 
 export function Hero({ lang, onOpenModal }) {
   const scrollToAbout = () => {
@@ -72,11 +70,11 @@ export function Hero({ lang, onOpenModal }) {
           className="mb-6 flex flex-col items-center gap-2"
         >
           <span className="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-gradient-to-r from-brand-sand to-brand-gold text-brand-ink font-display font-extrabold uppercase tracking-[0.14em] text-[11px] sm:text-sm shadow-lg shadow-brand-azure/25 ring-1 ring-white/60">
-            <Sun className="w-4 h-4 text-brand-azure" />
-            {BRAND_SLOGAN}
+            <Sun className="w-4 h-4 text-brand-azure" aria-hidden="true" />
+            {BRAND.slogan[lang]}
           </span>
           <span className="text-brand-azure text-xs sm:text-sm font-semibold tracking-wide">
-            {HERO_DATA.russianSlogan}
+            {BRAND.tagline[lang]}
           </span>
         </motion.div>
 

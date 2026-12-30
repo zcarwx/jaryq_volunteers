@@ -4,6 +4,8 @@
  * Colour follows `currentColor` (set via className, e.g. "text-white").
  */
 
+import { useId } from 'react';
+
 const HORN_PATH =
   'M30 52 V30 ' +
   'M30 30 C30 16 14 10 9 19 C5 27 15 32 20 26 C23 21 18 18 15 21 ' +
@@ -55,6 +57,8 @@ export function SoaringBird({ className = '' }) {
 
 /** Ready-made background layer for the hero / sky sections. */
 export function BrandOrnaments({ className = '', tone = 'text-white' }) {
+  // У каждого экземпляра свой id паттерна (раньше 5 одинаковых id="zharyq-ornament-band").
+  const patternId = `zharyq-ornament-band-${useId().replace(/:/g, '')}`;
   return (
     <div className={`absolute inset-0 overflow-hidden pointer-events-none select-none ${tone} ${className}`} aria-hidden="true">
       {/* Rising sun behind the headline */}
@@ -65,15 +69,15 @@ export function BrandOrnaments({ className = '', tone = 'text-white' }) {
       <KoshkarMuiz className="absolute -right-12 bottom-24 w-56 h-56 sm:w-80 sm:h-80 opacity-[0.10] rotate-12" strokeWidth={1.6} />
 
       {/* Ornament band along the bottom edge */}
-      <svg className="absolute bottom-6 inset-x-0 w-full h-10 opacity-[0.15]" aria-hidden="true">
+      <svg className="zharyq-ornament-band absolute bottom-6 inset-x-0 w-full h-10 opacity-[0.15]" aria-hidden="true">
         <defs>
-          <pattern id="zharyq-ornament-band" width="48" height="40" patternUnits="userSpaceOnUse">
+          <pattern id={patternId} width="48" height="40" patternUnits="userSpaceOnUse">
             <svg x="4" y="0" width="40" height="40" viewBox="0 0 60 60" fill="none">
               <path d={HORN_PATH} stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#zharyq-ornament-band)" />
+        <rect width="100%" height="100%" fill={`url(#${patternId})`} />
       </svg>
 
       {/* Soaring birds */}

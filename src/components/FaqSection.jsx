@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { SectionHeader } from './SectionHeader';
+import { CONFIG } from '../data/siteData';
+
+const MIN_AGE = CONFIG.MIN_AGE;
 
 const FAQ_DATA = {
   eyebrow: { ru: 'Вопросы и ответы', kz: 'Сұрақ-жауап' },
@@ -14,8 +17,8 @@ const FAQ_DATA = {
     {
       q: { ru: 'С какого возраста можно стать волонтёром?', kz: 'Ерікті болуға неше жастан болады?' },
       a: {
-        ru: 'Участие в ZHARYQ возможно с 14 лет. Если тебе ещё нет 14 — будем рады видеть тебя, как только исполнится!',
-        kz: 'ZHARYQ-қа қатысу 14 жастан бастап мүмкін. Әлі 14-ке толмасаң — толған кезде сені күтеміз!',
+        ru: `Участие в ZHARYQ возможно с ${MIN_AGE} лет. Если тебе ещё нет ${MIN_AGE} — будем рады видеть тебя, как только исполнится! До 18 лет анкету лучше заполнить вместе с родителем.`,
+        kz: `ZHARYQ-қа қатысу ${MIN_AGE} жастан бастап мүмкін. Әлі ${MIN_AGE}-ке толмасаң — толған кезде сені күтеміз! 18 жасқа дейін анкетаны ата-анаңмен бірге толтырған дұрыс.`,
       },
     },
     {
@@ -38,8 +41,8 @@ const FAQ_DATA = {
     {
       q: { ru: 'Как проходит отбор?', kz: 'Іріктеу қалай өтеді?' },
       a: {
-        ru: 'Заполни короткую анкету на сайте — это займёт не больше 3 минут. Координатор свяжется с тобой в WhatsApp, расскажет о ближайших проектах и поможет выбрать направление.',
-        kz: 'Сайттағы қысқа анкетаны толтыр — 3 минуттан аспайды. Үйлестіруші WhatsApp арқылы хабарласып, жақын жобалар туралы айтып, бағыт таңдауға көмектеседі.',
+        ru: 'Заполни короткую анкету на сайте — это займёт не больше 3 минут. Координатор напишет тебе в WhatsApp на номер из анкеты, расскажет о ближайших проектах и поможет выбрать направление.',
+        kz: 'Сайттағы қысқа анкетаны толтыр — 3 минуттан аспайды. Үйлестіруші анкетадағы нөміріңе WhatsApp арқылы жазып, жақын жобалар туралы айтып, бағыт таңдауға көмектеседі.',
       },
     },
     {
@@ -63,7 +66,7 @@ function FaqItem({ item, lang, isOpen, onToggle, id }) {
   return (
     <div
       className={`rounded-2xl border transition-colors ${
-        isOpen ? 'bg-sky-50/60 border-sky-200' : 'bg-white border-sky-100 hover:border-sky-200'
+        isOpen ? 'bg-brand-cloud/70 border-brand-azure/25' : 'bg-white border-brand-azure/15 hover:border-brand-azure/30'
       }`}
     >
       <h3>
@@ -75,12 +78,12 @@ function FaqItem({ item, lang, isOpen, onToggle, id }) {
           onClick={onToggle}
           className="w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 sm:py-5 text-left cursor-pointer"
         >
-          <span className="font-display text-base sm:text-lg font-bold text-slate-900">
+          <span className="font-display text-base sm:text-lg font-bold text-brand-ink">
             {item.q[lang]}
           </span>
           <span
             className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all ${
-              isOpen ? 'bg-sky-500 text-white rotate-180' : 'bg-sky-50 border border-sky-200 text-sky-600'
+              isOpen ? 'bg-brand-azure text-white rotate-180' : 'bg-brand-sand/50 border border-brand-gold/60 text-brand-azure'
             }`}
           >
             <ChevronDown className="w-4 h-4" />
@@ -114,7 +117,7 @@ export function FaqSection({ lang }) {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="faq" className="relative py-20 sm:py-28 bg-white border-t border-sky-100 scroll-mt-20">
+    <section id="faq" className="relative py-20 sm:py-28 bg-white border-t border-brand-azure/10 scroll-mt-20">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow={FAQ_DATA.eyebrow[lang]}

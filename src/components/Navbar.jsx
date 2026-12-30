@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, ArrowUpRight, Sun } from 'lucide-react';
-import { BRAND, NAV_LINKS } from '../data/siteData';
+import { BRAND, NAV_LINKS, UI_TEXT } from '../data/siteData';
+import { BrandMark } from './BrandMark';
 
 export function Navbar({ lang, setLang, onOpenModal }) {
   const [scrolled, setScrolled] = useState(false);
@@ -39,28 +40,24 @@ export function Navbar({ lang, setLang, onOpenModal }) {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
             className="flex items-center gap-3 group shrink-0"
+            aria-label={UI_TEXT.home[lang]}
           >
-            <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-brand-sand to-brand-gold p-[1.5px] shadow-md shadow-brand-ink/20 group-hover:shadow-lg group-hover:shadow-brand-gold/40 transition-shadow">
-              <div className="w-full h-full rounded-[10.5px] bg-white flex items-center justify-center relative overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-tr from-brand-cloud to-white" />
-                <span className="font-display font-extrabold text-lg text-gradient-sky relative z-10">
-                  {BRAND.monogram}
-                </span>
-              </div>
-            </div>
+            <span className="block rounded-xl ring-1 ring-brand-gold/70 shadow-md shadow-brand-ink/20 group-hover:shadow-lg group-hover:shadow-brand-gold/40 transition-shadow">
+              <BrandMark className="w-10 h-10 rounded-xl" />
+            </span>
             <div className="flex flex-col leading-none">
               <span className="font-display font-black uppercase text-base tracking-wider text-white">
                 {BRAND.name}
               </span>
               <span className="text-[10px] font-semibold tracking-[0.2em] text-brand-sand uppercase mt-0.5 flex items-center gap-1">
-                <Sun className="w-2.5 h-2.5 text-brand-gold" />
+                <Sun className="w-2.5 h-2.5 text-brand-gold" aria-hidden="true" />
                 {BRAND.kzName}
               </span>
             </div>
           </a>
 
           {/* Center: Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <nav className="hidden xl:flex items-center gap-1">
             {NAV_LINKS.map((link) => (
               <a
                 key={link.id}
@@ -69,7 +66,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                   e.preventDefault();
                   handleNavClick(link.id);
                 }}
-                className="px-3 py-2 text-sm font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap"
+                className="px-2.5 py-2 text-sm font-medium text-white/85 hover:text-white rounded-lg hover:bg-white/15 transition-colors whitespace-nowrap"
               >
                 {link.label[lang]}
               </a>
@@ -81,11 +78,14 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             <div
               className="flex items-center p-0.5 rounded-xl bg-white/10 border border-white/25"
               role="group"
-              aria-label="Language switcher"
+              aria-label={UI_TEXT.langSwitcher[lang]}
             >
               <button
                 type="button"
                 onClick={() => setLang('ru')}
+                aria-pressed={lang === 'ru'}
+                lang="ru"
+                title="Русский"
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   lang === 'ru'
                     ? 'bg-brand-gold text-brand-ink shadow-sm'
@@ -97,6 +97,9 @@ export function Navbar({ lang, setLang, onOpenModal }) {
               <button
                 type="button"
                 onClick={() => setLang('kz')}
+                aria-pressed={lang === 'kz'}
+                lang="kk"
+                title="Қазақша"
                 className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   lang === 'kz'
                     ? 'bg-brand-gold text-brand-ink shadow-sm'
@@ -114,15 +117,17 @@ export function Navbar({ lang, setLang, onOpenModal }) {
               onClick={() => onOpenModal()}
               className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-sand to-brand-gold text-brand-ink text-sm font-bold shadow-lg shadow-brand-ink/20 hover:shadow-brand-gold/40 transition-shadow cursor-pointer"
             >
-              <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
+              <span>{UI_TEXT.join[lang]}</span>
               <ArrowUpRight className="w-4 h-4" />
             </motion.button>
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
-              className="lg:hidden p-2.5 rounded-xl bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors cursor-pointer"
-              aria-label="Toggle menu"
+              className="xl:hidden p-2.5 rounded-xl bg-white/10 border border-white/25 text-white hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label={mobileOpen ? UI_TEXT.menuClose[lang] : UI_TEXT.menuOpen[lang]}
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-menu"
             >
               {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
@@ -138,7 +143,8 @@ export function Navbar({ lang, setLang, onOpenModal }) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="lg:hidden overflow-hidden bg-brand-azure/90 backdrop-blur-xl border-b border-white/15"
+            id="mobile-menu"
+            className="xl:hidden overflow-hidden bg-brand-azure/90 backdrop-blur-xl border-b border-white/15"
           >
             <div className="px-4 py-4 space-y-1">
               {NAV_LINKS.map((link) => (
@@ -163,7 +169,7 @@ export function Navbar({ lang, setLang, onOpenModal }) {
                   }}
                   className="w-full flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-gradient-to-r from-brand-sand to-brand-gold text-brand-ink font-bold text-base shadow-lg shadow-brand-ink/20 cursor-pointer"
                 >
-                  <span>{lang === 'ru' ? 'Присоединиться' : 'Қосылу'}</span>
+                  <span>{UI_TEXT.join[lang]}</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>
